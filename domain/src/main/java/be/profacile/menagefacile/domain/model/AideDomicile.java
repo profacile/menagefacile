@@ -1,5 +1,6 @@
 package be.profacile.menagefacile.domain.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,12 +8,15 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
-/** Exercice : compléter selon docs/sprint-2.md et les diagrammes. */
+
 @Entity
 @Table(name = "aide_domicile")
 @PrimaryKeyJoinColumn(name = "utilisateur_id")
@@ -35,6 +39,15 @@ public class AideDomicile extends Utilisateur {
             inverseJoinColumns = @JoinColumn(name = "service_id")
     )
     private Set<Service> services = new HashSet<>();
+
+    @OneToMany(mappedBy = "aide", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Disponibilite> disponibilites = new ArrayList<>();
+
+    @OneToMany(mappedBy = "aide", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ZoneIntervention> zonesIntervention = new ArrayList<>();
+
+    @OneToMany(mappedBy = "aide", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Indisponibilite> indisponibilites = new ArrayList<>();
 
     public AideDomicile() {
     }
@@ -69,6 +82,30 @@ public class AideDomicile extends Utilisateur {
 
     public void setServices(Set<Service> services) {
         this.services = services;
+    }
+
+    public List<Disponibilite> getDisponibilites() {
+        return disponibilites;
+    }
+
+    public void setDisponibilites(List<Disponibilite> disponibilites) {
+        this.disponibilites = disponibilites;
+    }
+
+    public List<ZoneIntervention> getZonesIntervention() {
+        return zonesIntervention;
+    }
+
+    public void setZonesIntervention(List<ZoneIntervention> zonesIntervention) {
+        this.zonesIntervention = zonesIntervention;
+    }
+
+    public List<Indisponibilite> getIndisponibilites() {
+        return indisponibilites;
+    }
+
+    public void setIndisponibilites(List<Indisponibilite> indisponibilites) {
+        this.indisponibilites = indisponibilites;
     }
 }
 
