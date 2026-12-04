@@ -1,4 +1,15 @@
 package be.profacile.menagefacile.domain.service;
-/** Réservé au futur sprint services. */
-public class ServiceService {
+
+import be.profacile.menagefacile.domain.model.Service;
+import java.util.List;
+import be.profacile.menagefacile.domain.service.command.CreationService;
+
+/** Contrat métier. Voir docs/services-sprint-3.md et les scénarios UML. */
+public interface ServiceService {
+
+    /** UC consulter services et tarifs. */
+    List<Service> rechercher();
+
+    /** UC administrer le catalogue / contrôle ADMIN. */
+    Service creer(CreationService commande, String emailAuthentifie);
 }

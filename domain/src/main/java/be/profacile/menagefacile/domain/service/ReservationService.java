@@ -1,4 +1,15 @@
 package be.profacile.menagefacile.domain.service;
-/** Réservé au futur sprint services. */
-public class ReservationService {
+
+import be.profacile.menagefacile.domain.model.Reservation;
+import java.util.List;
+import be.profacile.menagefacile.domain.service.command.CreationReservation;
+
+/** Contrat métier. Voir docs/services-sprint-3.md et les scénarios UML. */
+public interface ReservationService {
+
+    /** UC1 réserver / activité client → contrôles → génération. */
+    Reservation creer(CreationReservation commande, String emailAuthentifie);
+
+    /** UC suivre ses prestations / périmètre client. */
+    List<Reservation> rechercherMesReservations(String emailAuthentifie);
 }
