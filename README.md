@@ -26,3 +26,7 @@ main et develop ont la même base initiale. Branches de ticket depuis develop et
 Les workflows séparent le socle technique des exercices. CODEOWNERS réserve les tests/configurations
 à la revue du responsable ; protections bloquantes à configurer séparément selon l'offre GitHub.
 Invitations GitHub traitées séparément.
+
+## Services du sprint 3
+
+Voir le [guide des interfaces et TODO liés à l’UML](docs/services-sprint-3.md). Les méthodes métier restent à compléter dans `domain.service.impl` ; les contrats sont dans `domain.service`.
