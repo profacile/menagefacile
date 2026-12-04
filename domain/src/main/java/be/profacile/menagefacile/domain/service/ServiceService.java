@@ -2,7 +2,7 @@ package be.profacile.menagefacile.domain.service;
 
 import be.profacile.menagefacile.domain.model.Service;
 import java.util.List;
-import be.profacile.menagefacile.domain.service.command.CreationService;
+import be.profacile.menagefacile.domain.dto.request.CreationServiceRequest;
 
 /** Contrat métier. Voir docs/services-sprint-3.md et les scénarios UML. */
 public interface ServiceService {
@@ -11,5 +11,5 @@ public interface ServiceService {
     List<Service> rechercher();
 
     /** UC administrer le catalogue / contrôle ADMIN. */
-    Service creer(CreationService commande, String emailAuthentifie);
+    Service creer(CreationServiceRequest request, String emailAuthentifie);
 }

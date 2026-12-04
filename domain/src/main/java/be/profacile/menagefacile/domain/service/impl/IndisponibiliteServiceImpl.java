@@ -2,7 +2,7 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import be.profacile.menagefacile.domain.model.Indisponibilite;
 import be.profacile.menagefacile.domain.model.Service;
-import be.profacile.menagefacile.domain.service.command.CreationIndisponibilite;
+import be.profacile.menagefacile.domain.dto.request.CreationIndisponibiliteRequest;
 import be.profacile.menagefacile.domain.service.IndisponibiliteService;
 import be.profacile.menagefacile.domain.repository.IndisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
@@ -26,7 +26,7 @@ public class IndisponibiliteServiceImpl implements IndisponibiliteService {
     // UML : UC déclarer indisponibilité / activité organiser remplacement.
     @Override
     @Transactional
-    public Indisponibilite declarer(CreationIndisponibilite commande, String emailAuthentifie) {
+    public Indisponibilite declarer(CreationIndisponibiliteRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre aide connectée ; valider dates non nulles, debut <= fin, motif facultatif (150).
         // TODO 3. Créer l’absence reliée à cette aide ; une absence datée n’équivaut pas à suspendre définitivement son compte.

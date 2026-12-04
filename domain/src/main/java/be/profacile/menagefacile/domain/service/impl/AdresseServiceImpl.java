@@ -3,7 +3,7 @@ package be.profacile.menagefacile.domain.service.impl;
 import be.profacile.menagefacile.domain.model.Adresse;
 import be.profacile.menagefacile.domain.model.Service;
 import java.util.List;
-import be.profacile.menagefacile.domain.service.command.EditionAdresse;
+import be.profacile.menagefacile.domain.dto.request.EditionAdresseRequest;
 import be.profacile.menagefacile.domain.service.AdresseService;
 import be.profacile.menagefacile.domain.repository.AdresseRepository;
 import be.profacile.menagefacile.domain.repository.ClientRepository;
@@ -33,7 +33,7 @@ public class AdresseServiceImpl implements AdresseService {
     // UML : UC décrire logement / activité de validation et stockage.
     @Override
     @Transactional
-    public Adresse creer(EditionAdresse commande, String emailAuthentifie) {
+    public Adresse creer(EditionAdresseRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre le client connecté ; valider tous les champs requis, rue (150), ville (80), code postal de 4 chiffres.
         // TODO 3. Exiger typeLogement, surfaceM2 > 0, nbPieces > 0, animaux renseigné ; ne pas utiliser de client fourni dans le JSON.
@@ -45,7 +45,7 @@ public class AdresseServiceImpl implements AdresseService {
     // UML : UC corriger logement / alternative logement d’autrui.
     @Override
     @Transactional
-    public Adresse modifier(Long id, EditionAdresse commande, String emailAuthentifie) {
+    public Adresse modifier(Long id, EditionAdresseRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre client puis charger adresse ; comparer adresse.client.id avec le compte connecté.
         // TODO 3. Valider les champs fournis comme à la création ; null conserve la valeur actuelle (PATCH).
