@@ -28,6 +28,7 @@ public class AideDomicileServiceImpl implements AideDomicileService {
         this.prestations = prestations;
     }
 
+    // Contrat de référence : AideDomicileServiceExerciceTest (-Pexercices-services).
     // UML : UC rechercher une aide / filtres d’éligibilité.
     @Override
     public List<AideDomicile> rechercher(Long serviceId, String codePostal) {
@@ -38,6 +39,7 @@ public class AideDomicileServiceImpl implements AideDomicileService {
         throw new UnsupportedOperationException("AideDomicileService.rechercher à implémenter");
     }
 
+    // Contrat de référence : AideDomicileServiceExerciceTest (-Pexercices-services).
     // UML : UC planning aide / séquence avant jour J.
     @Override
     public List<Prestation> consulterMonPlanning(LocalDate debut, LocalDate fin, String emailAuthentifie) {

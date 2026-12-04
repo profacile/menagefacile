@@ -3,7 +3,6 @@ package be.profacile.menagefacile.domain.service.impl;
 import be.profacile.menagefacile.domain.model.Disponibilite;
 import be.profacile.menagefacile.domain.model.Service;
 import java.util.List;
-import be.profacile.menagefacile.domain.dto.request.PlageDisponibiliteRequest;
 import be.profacile.menagefacile.domain.service.DisponibiliteService;
 import be.profacile.menagefacile.domain.repository.DisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
@@ -24,10 +23,11 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
         this.prestations = prestations;
     }
 
+    // Contrat de référence : DisponibiliteServiceExerciceTest (-Pexercices-services).
     // UML : UC gérer ses disponibilités / composition du planning.
     @Override
     @Transactional
-    public List<Disponibilite> remplacerMesPlages(List<PlageDisponibiliteRequest> plages, String emailAuthentifie) {
+    public List<Disponibilite> remplacerMesPlages(List<Disponibilite> plages, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre l’aide connectée ; refuser une liste nulle, liste vide signifie retirer ses disponibilités seulement.
         // TODO 3. Valider chaque jour, heureDebut < heureFin ; refuser plages du même jour qui se chevauchent.

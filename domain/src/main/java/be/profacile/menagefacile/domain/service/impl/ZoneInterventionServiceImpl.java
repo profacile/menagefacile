@@ -20,6 +20,7 @@ public class ZoneInterventionServiceImpl implements ZoneInterventionService {
         this.aides = aides;
     }
 
+    // Contrat de référence : ZoneInterventionServiceExerciceTest (-Pexercices-services).
     // UML : UC périmètre de l’aide / association couvrir.
     @Override
     public List<ZoneIntervention> rechercherMesZones(String emailAuthentifie) {
@@ -29,6 +30,7 @@ public class ZoneInterventionServiceImpl implements ZoneInterventionService {
         throw new UnsupportedOperationException("ZoneInterventionService.rechercherMesZones à implémenter");
     }
 
+    // Contrat de référence : ZoneInterventionServiceExerciceTest (-Pexercices-services).
     // UML : UC définir sa zone / clé étrangère vers aide.
     @Override
     @Transactional
