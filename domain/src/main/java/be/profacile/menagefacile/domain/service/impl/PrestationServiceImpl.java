@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class PrestationServiceImpl implements PrestationService {
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : séquence GET prestation, branche aide affectée ET jour J.
     @Override
     public String consulterConsignesAcces(Long id, String emailAuthentifie) {
@@ -49,6 +50,7 @@ public class PrestationServiceImpl implements PrestationService {
         this.zones = zones;
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : UC suivi client / séquence client → réservations → prestations.
     @Override
     public List<Prestation> rechercherMesPrestations(String emailAuthentifie) {
@@ -59,6 +61,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.rechercherMesPrestations à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : États DEMANDEE/PLANIFIEE → ANNULEE / garde moins de 48h.
     @Override
     @Transactional
@@ -71,6 +74,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.annuler à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : UC évaluer / garde prestation REALISEE.
     @Override
     @Transactional
@@ -83,6 +87,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.evaluer à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : UC administrateur / activité rechercher une aide éligible.
     @Override
     @Transactional
@@ -97,6 +102,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.affecter à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : États DEMANDEE → PLANIFIEE / acteur aide affectée.
     @Override
     @Transactional
@@ -108,6 +114,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.accepter à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : Activité refus → proposition à une autre aide.
     @Override
     @Transactional
@@ -119,6 +126,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.refuser à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : Séquence de pointage / états PLANIFIEE → EN_COURS.
     @Override
     @Transactional
@@ -131,6 +139,7 @@ public class PrestationServiceImpl implements PrestationService {
         throw new UnsupportedOperationException("PrestationService.pointerDebut à implémenter");
     }
 
+    // Contrat de référence : PrestationServiceExerciceTest (-Pexercices-services).
     // UML : Séquence de pointage / états EN_COURS → REALISEE.
     @Override
     @Transactional

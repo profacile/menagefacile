@@ -3,7 +3,6 @@ package be.profacile.menagefacile.domain.service.impl;
 import be.profacile.menagefacile.domain.model.Reservation;
 import be.profacile.menagefacile.domain.model.Service;
 import java.util.List;
-import be.profacile.menagefacile.domain.dto.request.CreationReservationRequest;
 import be.profacile.menagefacile.domain.service.ReservationService;
 import be.profacile.menagefacile.domain.repository.ReservationRepository;
 import be.profacile.menagefacile.domain.repository.ClientRepository;
@@ -30,10 +29,12 @@ public class ReservationServiceImpl implements ReservationService {
         this.prestations = prestations;
     }
 
+    // Contrat de référence : ReservationServiceExerciceTest (-Pexercices-services).
     // UML : UC1 réserver / activité client → contrôles → génération.
     @Override
     @Transactional
-    public Reservation creer(CreationReservationRequest request, String emailAuthentifie) {
+    public Reservation creer(Reservation donnees, Long serviceId, Long adresseId, String emailAuthentifie) {
+        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre le client ; charger service et adresse ; exiger que l’adresse appartienne à ce client.
         // TODO 3. Valider date/créneau futurs, durée >= 2 heures et >= durée minimale du service ; valider tous les champs requis.
@@ -45,6 +46,7 @@ public class ReservationServiceImpl implements ReservationService {
         throw new UnsupportedOperationException("ReservationService.creer à implémenter");
     }
 
+    // Contrat de référence : ReservationServiceExerciceTest (-Pexercices-services).
     // UML : UC suivre ses prestations / périmètre client.
     @Override
     public List<Reservation> rechercherMesReservations(String emailAuthentifie) {

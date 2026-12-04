@@ -16,6 +16,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         this.utilisateurs = utilisateurs;
     }
 
+    // Contrat de référence : UtilisateurServiceExerciceTest (-Pexercices-services).
     // UML : Acteur inscrit / identité héritée.
     @Override
     public Utilisateur consulterCompteConnecte(String emailAuthentifie) {

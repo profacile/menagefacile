@@ -1,5 +1,6 @@
 package be.profacile.menagefacile.domain.service.impl;
 
+import be.profacile.menagefacile.domain.model.Utilisateur;
 import be.profacile.menagefacile.domain.model.Client;
 import be.profacile.menagefacile.domain.model.Service;
 import be.profacile.menagefacile.domain.service.ClientService;
@@ -16,6 +17,7 @@ public class ClientServiceImpl implements ClientService {
         this.clients = clients;
     }
 
+    // Contrat de référence : ClientServiceExerciceTest (-Pexercices-services).
     // UML : UC profil client / spécialisation Utilisateur.
     @Override
     public Client consulterMonProfil(String emailAuthentifie) {

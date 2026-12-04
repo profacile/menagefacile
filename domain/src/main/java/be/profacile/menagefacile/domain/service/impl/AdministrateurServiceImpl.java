@@ -19,6 +19,7 @@ public class AdministrateurServiceImpl implements AdministrateurService {
         this.aides = aides;
     }
 
+    // Contrat de référence : AdministrateurServiceExerciceTest (-Pexercices-services).
     // UML : États compte EN_ATTENTE → VALIDEE / décision ADMIN.
     @Override
     @Transactional
