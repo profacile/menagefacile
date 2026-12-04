@@ -10,6 +10,8 @@ public class EditionAdresseMapper {
 
     public Adresse toEntity(EditionAdresseRequest request) {
         if (request == null) throw new IllegalArgumentException("DTO requis");
+        // À la création, ne pas transformer une absence en false ; le PATCH utilise toModifications.
+        if (request.animaux() == null) throw new IllegalArgumentException("Champ animaux requis à la création");
         Adresse entity = new Adresse();
         entity.setRue(request.rue());
         entity.setCodePostal(request.codePostal());

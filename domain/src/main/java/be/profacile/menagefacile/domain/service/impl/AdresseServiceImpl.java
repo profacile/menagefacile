@@ -38,7 +38,7 @@ public class AdresseServiceImpl implements AdresseService {
         // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre le client connecté ; valider tous les champs requis, rue (150), ville (80), code postal de 4 chiffres.
-        // TODO 3. Exiger typeLogement, surfaceM2 > 0, nbPieces > 0, animaux renseigné ; ne pas utiliser de client fourni dans le JSON.
+        // TODO 3. Exiger typeLogement, surfaceM2 > 0, nbPieces > 0 ; le mapper de création exige animaux avant conversion en boolean. Ne pas utiliser de client fourni dans le JSON.
         // TODO 4. Si consignes renseignées, utiliser le port de chiffrement du socle avant stockage ; ne pas remplacer le chiffrement par Base64 ni conserver du texte clair.
         // TODO 5. Créer l’adresse reliée à ce client et sauvegarder ; tant que le chiffrement manque, ne pas annoncer ce parcours comme prêt.
         throw new UnsupportedOperationException("AdresseService.creer à implémenter");
