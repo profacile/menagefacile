@@ -50,6 +50,8 @@ Les consignes sont chiffrées avec AES-GCM et une clé externe. Leur déchiffrem
 | `CreationReservationRequest` | `ReservationMapper` |
 | `CreationServiceRequest` | `ServiceMapper` |
 
+`AlertePlanningMapper.toResponse` prépare les alertes pour le contrôleur administratif, sans sérialiser la prestation JPA.
+
 Les Response DTO sont dans `rest.dto.response`, avec des champs scalaires et des identifiants de relations. Aucune entité JPA ni hash ne doit être sérialisé par un contrôleur. Les mappers ne chargent pas eux-mêmes les relations ; les requêtes des services chargent les collections nécessaires. Ne pas réactiver Open Session in View pour contourner un chargement manquant.
 
 Pour PATCH, null signifie **inchangé**. Formation et Adresse ont des primitives JPA : utiliser `toModifications(request)` puis passer les wrappers facultatifs séparément à la signature du service (`dureeHeures`, ou `surfaceM2`, `nbPieces`, `animaux`). Leurs valeurs absentes ne doivent pas devenir 0/false. Les identifiants, rôles, mots de passe et propriétaires ne font pas partie des modifications publiques.

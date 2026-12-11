@@ -34,6 +34,7 @@ class ServicesParcoursTest {
     @Autowired IndisponibiliteService absences;
     @Autowired AdministrateurService administration;
     @Autowired AdresseMapper adresseMapper;
+    @Autowired AlertePlanningMapper alerteMapper;
     @Autowired PlatformTransactionManager transactions;
     String clientEmail, aideEmail, adminEmail;
     Long aideId, serviceId, adresseId;
@@ -132,6 +133,10 @@ class ServicesParcoursTest {
         i.setMotif("Motif fictif");
         absences.declarer(i, aideEmail);
         var alertes = administration.rechercherAlertes(adminEmail);
+        assertTrue(
+                alertes.stream()
+                        .map(alerteMapper::toResponse)
+                        .anyMatch(a -> a.prestationId().equals(p.getId())));
         assertTrue(
                 alertes.stream()
                         .anyMatch(

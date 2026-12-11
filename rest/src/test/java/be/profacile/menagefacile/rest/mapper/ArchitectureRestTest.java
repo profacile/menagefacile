@@ -11,6 +11,7 @@ class ArchitectureRestTest {
     void transportSansAccesDirectALaBase() throws Exception {
         for (Class<?> classe :
                 new Class<?>[] {
+                    AlertePlanningMapper.class,
                     be.profacile.menagefacile.rest.mapper.AdresseMapper.class,
                     be.profacile.menagefacile.rest.mapper.AideDomicileMapper.class,
                     be.profacile.menagefacile.rest.mapper.ClientMapper.class,
@@ -40,6 +41,7 @@ class ArchitectureRestTest {
     void reponsesSansEntitesNiSecrets() {
         for (Class<?> dto :
                 new Class<?>[] {
+                    be.profacile.menagefacile.rest.dto.response.AlertePlanningResponse.class,
                     be.profacile.menagefacile.rest.dto.response.AdresseResponse.class,
                     be.profacile.menagefacile.rest.dto.response.AideDomicileResponse.class,
                     be.profacile.menagefacile.rest.dto.response.ClientResponse.class,
