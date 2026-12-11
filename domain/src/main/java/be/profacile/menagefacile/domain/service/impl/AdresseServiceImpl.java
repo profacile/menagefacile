@@ -2,32 +2,28 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
 import be.profacile.menagefacile.domain.model.Adresse;
 import be.profacile.menagefacile.domain.repository.AdresseRepository;
 import be.profacile.menagefacile.domain.repository.ClientRepository;
+import be.profacile.menagefacile.domain.security.ChiffrementAcces;
 import be.profacile.menagefacile.domain.service.AdresseService;
-
+import java.util.List;
+import java.util.Objects;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class AdresseServiceImpl implements AdresseService {
     private final AdresseRepository adresses;
     private final ClientRepository clients;
 
-    private final be.profacile.menagefacile.domain.security.ChiffrementAcces protection;
+    private final ChiffrementAcces protection;
 
     public AdresseServiceImpl(
-            AdresseRepository adresses,
-            ClientRepository clients,
-            be.profacile.menagefacile.domain.security.ChiffrementAcces protection) {
+            AdresseRepository adresses, ClientRepository clients, ChiffrementAcces protection) {
         this.protection = protection;
         this.adresses = adresses;
         this.clients = clients;

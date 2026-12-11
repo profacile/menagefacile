@@ -1,18 +1,16 @@
 package be.profacile.menagefacile.bootstrap.security;
 
 import be.profacile.menagefacile.domain.security.ChiffrementAcces;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
-
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /** AES-GCM : clé externe, nonce différent pour chaque écriture, intégrité vérifiée à la lecture. */
 @Component
@@ -48,7 +46,7 @@ public class ChiffrementAccesAes implements ChiffrementAcces {
             byte[] resultat = Arrays.copyOf(nonce, nonce.length + chiffre.length);
             System.arraycopy(chiffre, 0, resultat, nonce.length, chiffre.length);
             return "v1:" + Base64.getEncoder().encodeToString(resultat);
-        } catch (java.security.GeneralSecurityException ex) {
+        } catch (GeneralSecurityException ex) {
             throw new IllegalStateException("Chiffrement impossible", ex);
         }
     }
@@ -67,7 +65,7 @@ public class ChiffrementAccesAes implements ChiffrementAcces {
                     new GCMParameterSpec(128, Arrays.copyOf(contenu, 12)));
             return new String(
                     cipher.doFinal(contenu, 12, contenu.length - 12), StandardCharsets.UTF_8);
-        } catch (java.security.GeneralSecurityException | IllegalArgumentException ex) {
+        } catch (GeneralSecurityException | IllegalArgumentException ex) {
             throw new IllegalStateException("Consignes illisibles ou altérées", ex);
         }
     }

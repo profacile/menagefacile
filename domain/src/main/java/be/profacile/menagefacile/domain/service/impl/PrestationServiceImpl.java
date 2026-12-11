@@ -2,27 +2,33 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
+import be.profacile.menagefacile.domain.model.AideDomicile;
+import be.profacile.menagefacile.domain.model.Client;
 import be.profacile.menagefacile.domain.model.Prestation;
+import be.profacile.menagefacile.domain.model.StatutCompte;
+import be.profacile.menagefacile.domain.model.StatutPrestation;
 import be.profacile.menagefacile.domain.repository.AdministrateurRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
+import be.profacile.menagefacile.domain.repository.AlertePlanningRepository;
 import be.profacile.menagefacile.domain.repository.ClientRepository;
 import be.profacile.menagefacile.domain.repository.DisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.IndisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
 import be.profacile.menagefacile.domain.repository.ReservationRepository;
 import be.profacile.menagefacile.domain.repository.ZoneInterventionRepository;
+import be.profacile.menagefacile.domain.security.ChiffrementAcces;
 import be.profacile.menagefacile.domain.service.PrestationService;
-
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class PrestationServiceImpl implements PrestationService {
     private final PrestationRepository prestations;
@@ -34,9 +40,9 @@ public class PrestationServiceImpl implements PrestationService {
     private final IndisponibiliteRepository indisponibilites;
     private final ZoneInterventionRepository zones;
 
-    private final be.profacile.menagefacile.domain.security.ChiffrementAcces protection;
+    private final ChiffrementAcces protection;
 
-    private final be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes;
+    private final AlertePlanningRepository alertes;
 
     public PrestationServiceImpl(
             PrestationRepository prestations,
@@ -47,8 +53,8 @@ public class PrestationServiceImpl implements PrestationService {
             DisponibiliteRepository disponibilites,
             IndisponibiliteRepository indisponibilites,
             ZoneInterventionRepository zones,
-            be.profacile.menagefacile.domain.security.ChiffrementAcces protection,
-            be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes) {
+            ChiffrementAcces protection,
+            AlertePlanningRepository alertes) {
         this.alertes = alertes;
         this.protection = protection;
         this.prestations = prestations;
@@ -106,9 +112,7 @@ public class PrestationServiceImpl implements PrestationService {
         LocalDateTime maintenant = LocalDateTime.now();
         etat(prevu.isAfter(maintenant), "Passage déjà commencé");
         p.setAnnulationTardive(
-                java.time.Duration.between(maintenant, prevu)
-                                .compareTo(java.time.Duration.ofHours(48))
-                        < 0);
+                Duration.between(maintenant, prevu).compareTo(Duration.ofHours(48)) < 0);
         p.setStatut(StatutPrestation.ANNULEE);
         return prestations.saveAndFlush(p);
     }

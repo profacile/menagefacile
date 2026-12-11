@@ -1,10 +1,9 @@
 package be.profacile.menagefacile.rest.mapper;
 
-import be.profacile.menagefacile.domain.model.*;
+
 import be.profacile.menagefacile.domain.model.Indisponibilite;
 import be.profacile.menagefacile.rest.dto.request.CreationIndisponibiliteRequest;
 import be.profacile.menagefacile.rest.dto.response.IndisponibiliteResponse;
-
 import org.springframework.stereotype.Component;
 
 /** Mapping REST pur : DTO ↔ entité, sans accès à la base. */

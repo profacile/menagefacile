@@ -1,34 +1,33 @@
 package be.profacile.menagefacile.domain.repository;
 
 import be.profacile.menagefacile.domain.model.Prestation;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
+import be.profacile.menagefacile.domain.model.StatutPrestation;
+import jakarta.persistence.LockModeType;
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /** Accès aux prestations (passages planifiés). */
 public interface PrestationRepository extends JpaRepository<Prestation, Long> {
     List<Prestation> findByReservationIdOrderByDateAsc(Long reservationId);
 
-    @org.springframework.data.jpa.repository.Lock(
-            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select x from Prestation x where x.id = :id")
-    java.util.Optional<Prestation> findForModification(
-            @org.springframework.data.repository.query.Param("id") Long id);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select x from Prestation x where x.id = :id")
+    Optional<Prestation> findForModification(@Param("id") Long id);
 
     List<Prestation> findByReservationClientIdOrderByDateAscHeureDebutPrevueAsc(Long clientId);
 
     List<Prestation> findByAideIdAndDateBetweenOrderByDateAscHeureDebutPrevueAsc(
-            Long aideId, java.time.LocalDate debut, java.time.LocalDate fin);
+            Long aideId, LocalDate debut, LocalDate fin);
 
     List<Prestation> findByAideIdAndStatutAndDateBetween(
-            Long aideId,
-            be.profacile.menagefacile.domain.model.StatutPrestation statut,
-            java.time.LocalDate debut,
-            java.time.LocalDate fin);
+            Long aideId, StatutPrestation statut, LocalDate debut, LocalDate fin);
 
     List<Prestation> findByAideIdAndStatutInAndDateGreaterThanEqual(
-            Long aideId,
-            java.util.Collection<be.profacile.menagefacile.domain.model.StatutPrestation> statuts,
-            java.time.LocalDate date);
+            Long aideId, Collection<StatutPrestation> statuts, LocalDate date);
 }

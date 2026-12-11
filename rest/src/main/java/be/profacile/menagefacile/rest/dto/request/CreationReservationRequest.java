@@ -1,9 +1,8 @@
 package be.profacile.menagefacile.rest.dto.request;
 
 import be.profacile.menagefacile.domain.model.Frequence;
-
-import jakarta.validation.constraints.*;
-
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -16,4 +15,5 @@ public record CreationReservationRequest(
         @NotNull @Positive Integer dureeHeures,
         @NotNull Frequence frequence,
         @NotNull Boolean memeAide,
-        String remarques) {}
+        String remarques
+) {}

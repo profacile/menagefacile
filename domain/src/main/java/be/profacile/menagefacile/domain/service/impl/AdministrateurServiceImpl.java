@@ -2,31 +2,31 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
 import be.profacile.menagefacile.domain.model.AideDomicile;
+import be.profacile.menagefacile.domain.model.AlertePlanning;
+import be.profacile.menagefacile.domain.model.StatutCompte;
 import be.profacile.menagefacile.domain.repository.AdministrateurRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
+import be.profacile.menagefacile.domain.repository.AlertePlanningRepository;
 import be.profacile.menagefacile.domain.service.AdministrateurService;
-
+import java.util.List;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class AdministrateurServiceImpl implements AdministrateurService {
     private final AdministrateurRepository administrateurs;
     private final AideDomicileRepository aides;
 
-    private final be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes;
+    private final AlertePlanningRepository alertes;
 
     public AdministrateurServiceImpl(
             AdministrateurRepository administrateurs,
             AideDomicileRepository aides,
-            be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes) {
+            AlertePlanningRepository alertes) {
         this.alertes = alertes;
         this.administrateurs = administrateurs;
         this.aides = aides;

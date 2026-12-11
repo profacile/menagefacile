@@ -1,8 +1,7 @@
 package be.profacile.menagefacile.rest.mapper;
 
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.model.Utilisateur;
 import be.profacile.menagefacile.rest.dto.response.UtilisateurResponse;
-
 import org.springframework.stereotype.Component;
 
 @Component

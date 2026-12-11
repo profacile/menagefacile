@@ -2,22 +2,22 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
 import be.profacile.menagefacile.domain.model.Disponibilite;
+import be.profacile.menagefacile.domain.model.Prestation;
+import be.profacile.menagefacile.domain.model.StatutPrestation;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
 import be.profacile.menagefacile.domain.repository.DisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
 import be.profacile.menagefacile.domain.service.DisponibiliteService;
-
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class DisponibiliteServiceImpl implements DisponibiliteService {
     private final DisponibiliteRepository disponibilites;

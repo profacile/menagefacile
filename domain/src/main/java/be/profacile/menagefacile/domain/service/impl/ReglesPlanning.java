@@ -2,10 +2,12 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.model.*;
-
-import java.time.*;
-import java.util.*;
+import be.profacile.menagefacile.domain.model.AlertePlanning;
+import be.profacile.menagefacile.domain.model.Disponibilite;
+import be.profacile.menagefacile.domain.model.JourSemaine;
+import be.profacile.menagefacile.domain.model.Prestation;
+import java.time.LocalDateTime;
+import java.util.List;
 
 final class ReglesPlanning {
     private ReglesPlanning() {}

@@ -2,34 +2,33 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
 import be.profacile.menagefacile.domain.model.Indisponibilite;
+import be.profacile.menagefacile.domain.model.Prestation;
+import be.profacile.menagefacile.domain.model.StatutPrestation;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
+import be.profacile.menagefacile.domain.repository.AlertePlanningRepository;
 import be.profacile.menagefacile.domain.repository.IndisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
 import be.profacile.menagefacile.domain.service.IndisponibiliteService;
-
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class IndisponibiliteServiceImpl implements IndisponibiliteService {
     private final IndisponibiliteRepository indisponibilites;
     private final AideDomicileRepository aides;
     private final PrestationRepository prestations;
 
-    private final be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes;
+    private final AlertePlanningRepository alertes;
 
     public IndisponibiliteServiceImpl(
             IndisponibiliteRepository indisponibilites,
             AideDomicileRepository aides,
             PrestationRepository prestations,
-            be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes) {
+            AlertePlanningRepository alertes) {
         this.alertes = alertes;
         this.indisponibilites = indisponibilites;
         this.aides = aides;

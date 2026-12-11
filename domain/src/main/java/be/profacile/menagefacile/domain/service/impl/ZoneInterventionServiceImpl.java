@@ -2,21 +2,17 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
 import be.profacile.menagefacile.domain.model.ZoneIntervention;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
 import be.profacile.menagefacile.domain.repository.ZoneInterventionRepository;
 import be.profacile.menagefacile.domain.service.ZoneInterventionService;
-
+import java.util.List;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class ZoneInterventionServiceImpl implements ZoneInterventionService {
     private final ZoneInterventionRepository zones;

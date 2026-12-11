@@ -2,24 +2,26 @@ package be.profacile.menagefacile.domain.service.impl;
 
 import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.exception.AccesInterditException;
+import be.profacile.menagefacile.domain.model.Frequence;
+import be.profacile.menagefacile.domain.model.Prestation;
 import be.profacile.menagefacile.domain.model.Reservation;
+import be.profacile.menagefacile.domain.model.StatutPrestation;
 import be.profacile.menagefacile.domain.repository.AdresseRepository;
 import be.profacile.menagefacile.domain.repository.ClientRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
 import be.profacile.menagefacile.domain.repository.ReservationRepository;
 import be.profacile.menagefacile.domain.repository.ServiceRepository;
 import be.profacile.menagefacile.domain.service.ReservationService;
-
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class ReservationServiceImpl implements ReservationService {
     private final ReservationRepository reservations;
