@@ -1,7 +1,9 @@
 package be.profacile.menagefacile.rest.dto.request;
 
+import jakarta.validation.constraints.*;
+
 import java.time.LocalDate;
 
 /** DTO HTTP d’entrée ; le mapper REST ne copie que les champs autorisés. */
-public record CreationIndisponibiliteRequest(LocalDate dateDebut, LocalDate dateFin, String motif) {
-}
+public record CreationIndisponibiliteRequest(
+        @NotNull LocalDate dateDebut, @NotNull LocalDate dateFin, @Size(max = 150) String motif) {}

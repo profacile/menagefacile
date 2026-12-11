@@ -7,4 +7,7 @@ public interface AdministrateurService {
 
     /** États compte EN_ATTENTE → VALIDEE / décision ADMIN. */
     AideDomicile validerAide(Long aideId, String emailAuthentifie);
+
+    java.util.List<be.profacile.menagefacile.domain.model.AlertePlanning> rechercherAlertes(
+            String emailAuthentifie);
 }

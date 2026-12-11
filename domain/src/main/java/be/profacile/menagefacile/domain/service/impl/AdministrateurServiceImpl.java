@@ -1,33 +1,59 @@
 package be.profacile.menagefacile.domain.service.impl;
 
+import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
 import be.profacile.menagefacile.domain.model.AideDomicile;
-import be.profacile.menagefacile.domain.model.Service;
-import be.profacile.menagefacile.domain.service.AdministrateurService;
 import be.profacile.menagefacile.domain.repository.AdministrateurRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
+import be.profacile.menagefacile.domain.service.AdministrateurService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class AdministrateurServiceImpl implements AdministrateurService {
     private final AdministrateurRepository administrateurs;
     private final AideDomicileRepository aides;
 
-    public AdministrateurServiceImpl(AdministrateurRepository administrateurs, AideDomicileRepository aides) {
+    private final be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes;
+
+    public AdministrateurServiceImpl(
+            AdministrateurRepository administrateurs,
+            AideDomicileRepository aides,
+            be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes) {
+        this.alertes = alertes;
         this.administrateurs = administrateurs;
         this.aides = aides;
     }
 
-    // Contrat de référence : AdministrateurServiceExerciceTest (-Pexercices-services).
     // UML : États compte EN_ATTENTE → VALIDEE / décision ADMIN.
     @Override
     @Transactional
     public AideDomicile validerAide(Long aideId, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre administrateur depuis emailAuthentifie ; charger aide.
-        // TODO 3. Exiger EN_ATTENTE ; contrôler manuellement les prérequis du compte selon l’analyse, sans validation automatique de documents.
-        // TODO 4. Passer à VALIDEE et sauvegarder ; refus/suspension et reprise doivent avoir des transitions explicites avant extension.
-        throw new UnsupportedOperationException("AdministrateurService.validerAide à implémenter");
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        var aide = reference(aides.findForModification(idValide(aideId)));
+        etat(aide.getStatutCompte() == StatutCompte.EN_ATTENTE, "Compte hors de l’état en attente");
+        texte(aide.getNom(), 80);
+        texte(aide.getPrenom(), 80);
+        emailValide(aide.getEmail());
+        aide.setStatutCompte(StatutCompte.VALIDEE);
+        return aides.saveAndFlush(aide);
+    }
+
+    @Override
+    public List<AlertePlanning> rechercherAlertes(String emailAuthentifie) {
+        administrateurs
+                .findByEmail(identite(emailAuthentifie))
+                .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        return alertes.findByTraiteeFalseOrderByDateCreationAsc();
     }
 }

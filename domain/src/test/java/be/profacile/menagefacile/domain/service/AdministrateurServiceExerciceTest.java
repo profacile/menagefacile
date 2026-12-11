@@ -1,39 +1,51 @@
 package be.profacile.menagefacile.domain.service;
 
-import be.profacile.menagefacile.domain.model.*;
-import java.time.*;
-import java.math.BigDecimal;
-import java.util.*;
+import static be.profacile.menagefacile.domain.support.ExerciceFixtures.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import be.profacile.menagefacile.domain.repository.*;
-import be.profacile.menagefacile.domain.exception.*;
-import be.profacile.menagefacile.domain.service.impl.*;
-import static be.profacile.menagefacile.domain.support.ExerciceFixtures.*;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Tag;
 
-/** Contrat exécutable : lancer avec -Pexercices-services. Rouge tant que les TODO manquent. */
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
+import be.profacile.menagefacile.domain.repository.*;
+import be.profacile.menagefacile.domain.service.impl.*;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.time.*;
+import java.util.*;
+
+/** Contrat de régression métier, exécuté dans le build standard. */
 @Tag("exercice-services")
 class AdministrateurServiceExerciceTest {
     private final AdministrateurRepository administrateurs = mock(AdministrateurRepository.class);
     private final AideDomicileRepository aides = mock(AideDomicileRepository.class);
-    private final AdministrateurService service = new AdministrateurServiceImpl(administrateurs, aides);
+    private final AdministrateurService service =
+            new AdministrateurServiceImpl(
+                    administrateurs,
+                    aides,
+                    mock(
+                            be.profacile.menagefacile.domain.repository.AlertePlanningRepository
+                                    .class));
 
     @Test
     void validationCompteEnAttente() {
         when(administrateurs.findByEmail(EMAIL)).thenReturn(Optional.of(admin()));
-        var a=aide();
+        var a = aide();
         a.setStatutCompte(StatutCompte.EN_ATTENTE);
         when(aides.findById(10L)).thenReturn(Optional.of(a));
+        org.mockito.Mockito.lenient()
+                .when(aides.findForModification(10L))
+                .thenReturn(Optional.of(a));
         echo(aides);
-        assertEquals(StatutCompte.VALIDEE,service.validerAide(10L,EMAIL).getStatutCompte());
+        assertEquals(StatutCompte.VALIDEE, service.validerAide(10L, EMAIL).getStatutCompte());
         avecEcriture(aides);
     }
 
     @Test
     void validationNonAdminRefusee() {
-        assertThrows(AccesInterditException.class,()->service.validerAide(10L,EMAIL));
+        assertThrows(AccesInterditException.class, () -> service.validerAide(10L, EMAIL));
         sansEcriture(aides);
     }
 }

@@ -1,45 +1,56 @@
 package be.profacile.menagefacile.domain.service.impl;
 
+import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
 import be.profacile.menagefacile.domain.model.Service;
-import java.util.List;
-import be.profacile.menagefacile.domain.service.ServiceService;
-import be.profacile.menagefacile.domain.repository.ServiceRepository;
 import be.profacile.menagefacile.domain.repository.AdministrateurRepository;
+import be.profacile.menagefacile.domain.repository.ServiceRepository;
+import be.profacile.menagefacile.domain.service.ServiceService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+import java.util.List;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class ServiceServiceImpl implements ServiceService {
     private final ServiceRepository services;
     private final AdministrateurRepository administrateurs;
 
-    public ServiceServiceImpl(ServiceRepository services, AdministrateurRepository administrateurs) {
+    public ServiceServiceImpl(
+            ServiceRepository services, AdministrateurRepository administrateurs) {
         this.services = services;
         this.administrateurs = administrateurs;
     }
 
-    // Contrat de référence : ServiceServiceExerciceTest (-Pexercices-services).
     // UML : UC consulter services et tarifs.
     @Override
     public List<Service> rechercher() {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Lire le catalogue via services.findAll ; retourner une liste vide si nécessaire.
-        // TODO 3. Mapper libellé, tarif indicatif et durée minimale ; aucune facturation automatique.
-        throw new UnsupportedOperationException("ServiceService.rechercher à implémenter");
+        return services.findAll();
     }
 
-    // Contrat de référence : ServiceServiceExerciceTest (-Pexercices-services).
     // UML : UC administrer le catalogue / contrôle ADMIN.
     @Override
     @Transactional
     public Service creer(Service donnees, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Vérifier administrateurs.findByEmail(emailAuthentifie) ; valider donnees non nulle.
-        // TODO 3. Exiger libelle non blanc (100), tarifIndicatif non négatif et dureeMinHeures strictement positive.
-        // TODO 4. Contrôler le libellé avec findByLibelleIgnoreCase puis conserver la contrainte SQL contre les doublons concurrents.
-        // TODO 5. Créer et sauvegarder l’entité Service ; ne pas la confondre avec l’annotation Spring.
-        throw new UnsupportedOperationException("ServiceService.creer à implémenter");
+        var admin =
+                administrateurs
+                        .findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Administrateur requis"));
+        exiger(donnees != null, "Service requis");
+        String libelle = texte(donnees.getLibelle(), 100);
+        prix(donnees.getTarifIndicatif());
+        exiger(donnees.getDureeMinHeures() > 0, "Durée minimale positive requise");
+        etat(services.findByLibelleIgnoreCase(libelle).isEmpty(), "Service déjà existant");
+        Service s = new Service();
+        s.setLibelle(libelle);
+        s.setTarifIndicatif(donnees.getTarifIndicatif());
+        s.setDureeMinHeures(donnees.getDureeMinHeures());
+        return services.saveAndFlush(s);
     }
 }

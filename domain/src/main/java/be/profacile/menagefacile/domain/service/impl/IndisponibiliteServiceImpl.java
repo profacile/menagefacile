@@ -1,14 +1,21 @@
 package be.profacile.menagefacile.domain.service.impl;
 
+import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
 import be.profacile.menagefacile.domain.model.Indisponibilite;
-import be.profacile.menagefacile.domain.model.Service;
-import be.profacile.menagefacile.domain.service.IndisponibiliteService;
-import be.profacile.menagefacile.domain.repository.IndisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
+import be.profacile.menagefacile.domain.repository.IndisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
+import be.profacile.menagefacile.domain.service.IndisponibiliteService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class IndisponibiliteServiceImpl implements IndisponibiliteService {
@@ -16,24 +23,48 @@ public class IndisponibiliteServiceImpl implements IndisponibiliteService {
     private final AideDomicileRepository aides;
     private final PrestationRepository prestations;
 
-    public IndisponibiliteServiceImpl(IndisponibiliteRepository indisponibilites, AideDomicileRepository aides, PrestationRepository prestations) {
+    private final be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes;
+
+    public IndisponibiliteServiceImpl(
+            IndisponibiliteRepository indisponibilites,
+            AideDomicileRepository aides,
+            PrestationRepository prestations,
+            be.profacile.menagefacile.domain.repository.AlertePlanningRepository alertes) {
+        this.alertes = alertes;
         this.indisponibilites = indisponibilites;
         this.aides = aides;
         this.prestations = prestations;
     }
 
-    // Contrat de référence : IndisponibiliteServiceExerciceTest (-Pexercices-services).
     // UML : UC déclarer indisponibilité / activité organiser remplacement.
     @Override
     @Transactional
     public Indisponibilite declarer(Indisponibilite donnees, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre aide connectée ; valider dates non nulles, debut <= fin, motif facultatif (150).
-        // TODO 3. Créer l’absence reliée à cette aide ; une absence datée n’équivaut pas à suspendre définitivement son compte.
-        // TODO 4. Identifier les prestations PLANIFIEE dans l’intervalle ; prévoir un signalement administratif durable avec le socle, sans réaffectation automatique.
-        // TODO 5. Sauvegarder absence et signalement atomiquement une fois le mécanisme défini ; ne pas perdre l’alerte en cas d’échec.
-        // TODO 6. Tester absence sans prestation et absence avec prestations à remplacer ; aucun email réel nécessaire.
-        throw new UnsupportedOperationException("IndisponibiliteService.declarer à implémenter");
+        var aide =
+                aides.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Aide requise"));
+        exiger(
+                donnees != null
+                        && donnees.getDateDebut() != null
+                        && donnees.getDateFin() != null
+                        && !donnees.getDateDebut().isAfter(donnees.getDateFin()),
+                "Intervalle d’absence invalide");
+        aide = reference(aides.findForModification(aide.getId()));
+        Indisponibilite absence = new Indisponibilite();
+        absence.setAide(aide);
+        absence.setDateDebut(donnees.getDateDebut());
+        absence.setDateFin(donnees.getDateFin());
+        absence.setMotif(facultatif(donnees.getMotif(), 150));
+        var concernees =
+                prestations.findByAideIdAndStatutAndDateBetween(
+                        aide.getId(),
+                        StatutPrestation.PLANIFIEE,
+                        absence.getDateDebut(),
+                        absence.getDateFin());
+        aide.getIndisponibilites().add(absence);
+        var resultat = indisponibilites.saveAndFlush(absence);
+        for (Prestation passage : concernees)
+            alertes.saveAndFlush(ReglesPlanning.alerte(passage, aide.getId(), "ABSENCE_AIDE"));
+        return resultat;
     }
 }
