@@ -1,17 +1,24 @@
 package be.profacile.menagefacile.domain.service.impl;
 
+import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
 import be.profacile.menagefacile.domain.model.Reservation;
-import be.profacile.menagefacile.domain.model.Service;
-import java.util.List;
-import be.profacile.menagefacile.domain.service.ReservationService;
-import be.profacile.menagefacile.domain.repository.ReservationRepository;
-import be.profacile.menagefacile.domain.repository.ClientRepository;
 import be.profacile.menagefacile.domain.repository.AdresseRepository;
-import be.profacile.menagefacile.domain.repository.ServiceRepository;
+import be.profacile.menagefacile.domain.repository.ClientRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
+import be.profacile.menagefacile.domain.repository.ReservationRepository;
+import be.profacile.menagefacile.domain.repository.ServiceRepository;
+import be.profacile.menagefacile.domain.service.ReservationService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+import java.util.List;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class ReservationServiceImpl implements ReservationService {
@@ -21,7 +28,12 @@ public class ReservationServiceImpl implements ReservationService {
     private final ServiceRepository services;
     private final PrestationRepository prestations;
 
-    public ReservationServiceImpl(ReservationRepository reservations, ClientRepository clients, AdresseRepository adresses, ServiceRepository services, PrestationRepository prestations) {
+    public ReservationServiceImpl(
+            ReservationRepository reservations,
+            ClientRepository clients,
+            AdresseRepository adresses,
+            ServiceRepository services,
+            PrestationRepository prestations) {
         this.reservations = reservations;
         this.clients = clients;
         this.adresses = adresses;
@@ -29,31 +41,71 @@ public class ReservationServiceImpl implements ReservationService {
         this.prestations = prestations;
     }
 
-    // Contrat de référence : ReservationServiceExerciceTest (-Pexercices-services).
     // UML : UC1 réserver / activité client → contrôles → génération.
     @Override
     @Transactional
-    public Reservation creer(Reservation donnees, Long serviceId, Long adresseId, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre le client ; charger service et adresse ; exiger que l’adresse appartienne à ce client.
-        // TODO 3. Valider date/créneau futurs, durée >= 2 heures et >= durée minimale du service ; valider tous les champs requis.
-        // TODO 4. Première livraison PFD-91 : accepter UNE_FOIS uniquement ; refuser explicitement les fréquences récurrentes tant que leur extension n’est pas implémentée.
-        // TODO 5. Construire réservation avec client, service, adresse et données validées ; propriétaire toujours fixé côté serveur.
-        // TODO 6. Créer une prestation DEMANDEE, non affectée, avec date/heure/durée, annulationTardive=false ; lier les deux côtés de la composition.
-        // TODO 7. Sauvegarder réservation et prestation atomiquement ; tester rollback si la création enfant échoue.
-        // TODO 8. Extension UML après validation du ponctuel : générer sur 3 mois, HEBDOMADAIRE chaque semaine et BIMENSUELLE toutes les 2 semaines ; définir bornes et idempotence avant codage.
-        throw new UnsupportedOperationException("ReservationService.creer à implémenter");
+    public Reservation creer(
+            Reservation donnees, Long serviceId, Long adresseId, String emailAuthentifie) {
+        var client =
+                clients.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Client requis"));
+        exiger(donnees != null, "Réservation requise");
+        var adresse = reference(adresses.findById(idValide(adresseId)));
+        var service = reference(services.findById(idValide(serviceId)));
+        if (!Objects.equals(adresse.getClient().getId(), client.getId()))
+            throw new AccesInterditException("Logement d’un autre client");
+        exiger(
+                donnees.getDateDebut() != null && donnees.getCreneau() != null,
+                "Date et créneau requis");
+        exiger(
+                donnees.getDateDebut().atTime(donnees.getCreneau()).isAfter(LocalDateTime.now()),
+                "Réservation passée");
+        exiger(
+                donnees.getDureeHeures() >= Math.max(2, service.getDureeMinHeures()),
+                "Durée insuffisante");
+        exiger(donnees.getFrequence() != null, "Fréquence requise");
+        exiger(
+                donnees.getCreneau()
+                                .plusHours(donnees.getDureeHeures())
+                                .isAfter(donnees.getCreneau())
+                        && donnees.getDureeHeures() < 24,
+                "Le passage doit se terminer dans la journée");
+        Reservation r = new Reservation();
+        r.setClient(client);
+        r.setAdresse(adresse);
+        r.setService(service);
+        r.setDateDebut(donnees.getDateDebut());
+        r.setCreneau(donnees.getCreneau());
+        r.setDureeHeures(donnees.getDureeHeures());
+        r.setFrequence(donnees.getFrequence());
+        r.setMemeAide(donnees.getMemeAide());
+        r.setRemarques(donnees.getRemarques());
+        // UC1 : occurrences sur trois mois, borne de fin exclusive, même jour de semaine.
+        LocalDate limite = r.getDateDebut().plusMonths(3);
+        int semaines = r.getFrequence() == Frequence.BIMENSUELLE ? 2 : 1;
+        for (LocalDate jour = r.getDateDebut();
+                jour.isBefore(limite);
+                jour = jour.plusWeeks(semaines)) {
+            Prestation passage = new Prestation();
+            passage.setReservation(r);
+            passage.setDate(jour);
+            passage.setHeureDebutPrevue(r.getCreneau());
+            passage.setDureeHeures(r.getDureeHeures());
+            passage.setStatut(StatutPrestation.DEMANDEE);
+            passage.setAnnulationTardive(false);
+            passage.setAide(null);
+            r.getPrestations().add(passage);
+            if (r.getFrequence() == Frequence.UNE_FOIS) break;
+        }
+        return reservations.saveAndFlush(r);
     }
 
-    // Contrat de référence : ReservationServiceExerciceTest (-Pexercices-services).
     // UML : UC suivre ses prestations / périmètre client.
     @Override
     public List<Reservation> rechercherMesReservations(String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre le client et appeler reservations.findByClientId avec son id.
-        // TODO 3. Retourner uniquement ses réservations ; DTO sans graphe complet ni consignes déchiffrées.
-        // TODO 4. Ne pas accepter un clientId libre pour accéder au suivi d’un autre client.
-        throw new UnsupportedOperationException("ReservationService.rechercherMesReservations à implémenter");
+        var client =
+                clients.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Client requis"));
+        return reservations.findByClientId(client.getId());
     }
 }

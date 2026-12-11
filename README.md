@@ -1,34 +1,35 @@
 # MénageFacile — PROFACILE SRL
 
-Backend pédagogique pour les services de ménage, repassage et aide à domicile présentés sur profacile.be.
-Java 25, Spring Boot 4.1.2, Maven Wrapper 3.9.16.
-Le projet historique dans le dossier voisin code est conservé.
+Backend pédagogique Java 25, Spring Boot et Maven Wrapper. Entités JPA, repositories, interfaces de services et implémentations transactionnelles sont corrigés. Les DTO et mappers HTTP sont dans `rest`, les services dans `domain`.
 
-## Exercice
-Entités et enums vides dans domain/model ; interfaces vides dans domain/repository.
-Services réservés au sprint suivant. DTO request/response séparés dans rest.
-Tests JPA déjà implémentés, Hibernate/H2 et données fictives.
-[Guide : champs, relations, répartition et étapes](docs/sprint-2.md).
+Lire [le guide services, routes et tests du sprint 3](docs/services-sprint-3.md) pour les règles métier, les contrôleurs restants, les prérequis et les limites. [Analyse JPA et UML du sprint 2](docs/sprint-2.md).
 
-Installer JDK 25 et définir JAVA_HOME, puis :
-- .\mvnw.cmd -DskipTests package
-- .\mvnw.cmd -pl bootstrap -am test -Dtest=MenageFacileApplicationTest -Dsurefire.failIfNoSpecifiedTests=false
-- .\mvnw.cmd -pl domain test
-- .\mvnw.cmd verify
-Sous Linux, utiliser sh mvnw.
+```text
+domain/model             entités et énumérations JPA
+domain/repository        interactions DB Spring Data
+domain/service           interfaces métier
+domain/service/impl      services transactionnels complets
+rest/dto/request         entrées HTTP validées
+rest/dto/response        sorties explicites sans entités JPA
+rest/mapper              conversions DTO / entité
+rest/controller          contrôleurs métier à compléter
+bootstrap                démarrage HTTP, JWT et adaptateurs techniques
+```
 
-Le squelette compile et démarre sans serveur HTTP ni base de production.
-Les 26 tests du domaine sont volontairement rouges jusqu'à complétion des exercices.
-Aucun chiffrement réel, paiement, pointage opérationnel ou contrôle d'accès n'est livré à ce stade.
-Les données des tests ne doivent contenir aucun véritable code d'accès à un domicile.
+## Vérifier
 
-main et develop ont la même base initiale. Branches de ticket depuis develop et PR vers develop.
-Les workflows séparent le socle technique des exercices. CODEOWNERS réserve les tests/configurations
-à la revue du responsable ; protections bloquantes à configurer séparément selon l'offre GitHub.
-Invitations GitHub traitées séparément.
+Installer JDK 25 et définir `JAVA_HOME`, puis :
 
-## Services du sprint 3
+```powershell
+.\mvnw.cmd clean install
+```
 
-Voir le [guide des interfaces et TODO liés à l’UML](docs/services-sprint-3.md). Les méthodes métier restent à compléter dans `domain.service.impl` ; les contrats sont dans `domain.service`.
+Tous les tests du socle et des services sont exécutés par défaut. Les anciens `*ExerciceTest` restent des contrats de régression actifs. Sous Linux/macOS : `sh mvnw clean install`.
 
-Les DTO et mappers sont dans `rest`. Lire [le guide services et tests](docs/services-sprint-3.md) : le build standard valide la référence ; `-Pexercices-services` active les contrats métier à faire passer avant de terminer son ticket.
+## Continuer le sprint
+
+Brancher les contrôleurs restants sur les interfaces de services et les mappers, puis ajouter leur recette HTTP. Ne pas injecter les repositories dans un contrôleur ou un mapper. Les règles et transitions sont déjà vérifiées dans les services. Le [guide](docs/services-sprint-3.md) donne les signatures et routes attendues.
+
+Pour lancer le serveur hors des tests, configurer un émetteur JWT réel (`JWT_ISSUER_URI`) et la base selon le guide. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. La recette de déploiement et les intégrations externes restent distinctes des tests H2.
+
+Branche de correction : `profacile-correction`, PR vers `develop` à relire avant fusion.

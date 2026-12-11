@@ -1,7 +1,11 @@
 package be.profacile.menagefacile.rest.dto.request;
 
+import jakarta.validation.constraints.*;
+
 import java.math.BigDecimal;
 
 /** DTO HTTP d’entrée ; le mapper REST ne copie que les champs autorisés. */
-public record CreationServiceRequest(String libelle, BigDecimal tarifIndicatif, Integer dureeMinHeures) {
-}
+public record CreationServiceRequest(
+        @NotBlank @Size(max = 100) String libelle,
+        @NotNull @DecimalMin("0") @Digits(integer = 8, fraction = 2) BigDecimal tarifIndicatif,
+        @NotNull @Positive Integer dureeMinHeures) {}

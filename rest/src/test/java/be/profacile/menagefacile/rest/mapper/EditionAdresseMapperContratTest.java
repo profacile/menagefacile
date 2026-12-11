@@ -1,14 +1,26 @@
 package be.profacile.menagefacile.rest.mapper;
 
-import be.profacile.menagefacile.rest.dto.request.*;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-class EditionAdresseMapperContratTest {
+
+import be.profacile.menagefacile.rest.dto.request.*;
+
+import org.junit.jupiter.api.Test;
+
+class AdresseMapperContratTest {
 
     @Test
     void leMappingConserveLaSaisieSansCreerIdentiteNiDroits() {
-        var request = new EditionAdresseRequest("Exemple", "1000", "Exemple", be.profacile.menagefacile.domain.model.TypeLogement.values()[0], 2, 2, true, "Exemple");
-        var entity = new EditionAdresseMapper().toEntity(request);
+        var request =
+                new EditionAdresseRequest(
+                        "Exemple",
+                        "1000",
+                        "Exemple",
+                        be.profacile.menagefacile.domain.model.TypeLogement.values()[0],
+                        2,
+                        2,
+                        true,
+                        "Exemple");
+        var entity = new AdresseMapper().toEntity(request);
         assertEquals(request.codePostal(), entity.getCodePostal());
         assertEquals(request.ville(), entity.getVille());
         assertEquals(request.typeLogement(), entity.getTypeLogement());
@@ -24,14 +36,24 @@ class EditionAdresseMapperContratTest {
     @Test
     void patchVideNeFabriquePasDeValeursDeRemplacement() {
         var r = new EditionAdresseRequest(null, null, null, null, null, null, null, null);
-        var e = new EditionAdresseMapper().toModifications(r);
+        var e = new AdresseMapper().toModifications(r);
         assertNull(e.getRue());
         assertNull(e.getCodePostal());
         assertNull(e.getVille());
     }
+
     @Test
     void creationSansChampAnimauxRefusee() {
-        var r = new EditionAdresseRequest("Rue fictive", "1000", "Ville", be.profacile.menagefacile.domain.model.TypeLogement.values()[0], 50, 2, null, null);
-        assertThrows(IllegalArgumentException.class, () -> new EditionAdresseMapper().toEntity(r));
+        var r =
+                new EditionAdresseRequest(
+                        "Rue fictive",
+                        "1000",
+                        "Ville",
+                        be.profacile.menagefacile.domain.model.TypeLogement.values()[0],
+                        50,
+                        2,
+                        null,
+                        null);
+        assertThrows(IllegalArgumentException.class, () -> new AdresseMapper().toEntity(r));
     }
 }

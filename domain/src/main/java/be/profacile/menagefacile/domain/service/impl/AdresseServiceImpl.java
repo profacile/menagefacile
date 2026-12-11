@@ -1,61 +1,116 @@
 package be.profacile.menagefacile.domain.service.impl;
 
+import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
 import be.profacile.menagefacile.domain.model.Adresse;
-import be.profacile.menagefacile.domain.model.Service;
-import java.util.List;
-import be.profacile.menagefacile.domain.service.AdresseService;
 import be.profacile.menagefacile.domain.repository.AdresseRepository;
 import be.profacile.menagefacile.domain.repository.ClientRepository;
+import be.profacile.menagefacile.domain.service.AdresseService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+import java.util.List;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class AdresseServiceImpl implements AdresseService {
     private final AdresseRepository adresses;
     private final ClientRepository clients;
 
-    public AdresseServiceImpl(AdresseRepository adresses, ClientRepository clients) {
+    private final be.profacile.menagefacile.domain.security.ChiffrementAcces protection;
+
+    public AdresseServiceImpl(
+            AdresseRepository adresses,
+            ClientRepository clients,
+            be.profacile.menagefacile.domain.security.ChiffrementAcces protection) {
+        this.protection = protection;
         this.adresses = adresses;
         this.clients = clients;
     }
 
-    // Contrat de référence : AdresseServiceExerciceTest (-Pexercices-services).
     // UML : UC décrire son logement / liste privée du client.
     @Override
     public List<Adresse> rechercherMesAdresses(String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre le client connecté ; appeler adresses.findByClientId avec son id.
-        // TODO 3. Retourner seulement ses logements ; le mapper de liste exclut consignesAcces et les journaux ne doivent pas les contenir.
-        throw new UnsupportedOperationException("AdresseService.rechercherMesAdresses à implémenter");
+        var client =
+                clients.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Client requis"));
+        return adresses.findByClientId(client.getId());
     }
 
-    // Contrat de référence : AdresseServiceExerciceTest (-Pexercices-services).
     // UML : UC décrire logement / activité de validation et stockage.
     @Override
     @Transactional
     public Adresse creer(Adresse donnees, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre le client connecté ; valider tous les champs requis, rue (150), ville (80), code postal de 4 chiffres.
-        // TODO 3. Exiger typeLogement, surfaceM2 > 0, nbPieces > 0 ; le mapper de création exige animaux avant conversion en boolean. Ne pas utiliser de client fourni dans le JSON.
-        // TODO 4. Si consignes renseignées, utiliser le port de chiffrement du socle avant stockage ; ne pas remplacer le chiffrement par Base64 ni conserver du texte clair.
-        // TODO 5. Créer l’adresse reliée à ce client et sauvegarder ; tant que le chiffrement manque, ne pas annoncer ce parcours comme prêt.
-        throw new UnsupportedOperationException("AdresseService.creer à implémenter");
+        var client =
+                clients.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Client requis"));
+        exiger(donnees != null, "Adresse requise");
+        Adresse a = new Adresse();
+        a.setRue(texte(donnees.getRue(), 150));
+        a.setVille(texte(donnees.getVille(), 80));
+        exiger(
+                donnees.getCodePostal() != null && donnees.getCodePostal().matches("[0-9]{4}"),
+                "Code postal invalide");
+        exiger(
+                donnees.getTypeLogement() != null
+                        && donnees.getSurfaceM2() > 0
+                        && donnees.getNbPieces() > 0,
+                "Logement incomplet");
+        a.setCodePostal(donnees.getCodePostal());
+        a.setTypeLogement(donnees.getTypeLogement());
+        a.setSurfaceM2(donnees.getSurfaceM2());
+        a.setNbPieces(donnees.getNbPieces());
+        a.setAnimaux(donnees.getAnimaux());
+        a.setConsignesAcces(
+                donnees.getConsignesAcces() == null
+                        ? null
+                        : protection.chiffrer(donnees.getConsignesAcces()));
+        a.setClient(client);
+        return adresses.saveAndFlush(a);
     }
 
-    // Contrat de référence : AdresseServiceExerciceTest (-Pexercices-services).
     // UML : UC corriger logement / alternative logement d’autrui.
     @Override
     @Transactional
-    // PATCH : surfaceM2, nbPieces et animaux null restent inchangés ; ne pas lire les primitives par défaut de donnees.
-    public Adresse modifier(Long id, Adresse donnees, Integer surfaceM2, Integer nbPieces, Boolean animaux, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre client puis charger adresse ; comparer adresse.client.id avec le compte connecté.
-        // TODO 3. Valider les champs fournis comme à la création ; null conserve la valeur actuelle (PATCH).
-        // TODO 4. Chiffrer toute nouvelle consigne avant affectation ; ne jamais journaliser la valeur.
-        // TODO 5. Sauvegarder sans effacer l’adresse ni ses réservations ; historique/archivage à définir avant une suppression.
-        throw new UnsupportedOperationException("AdresseService.modifier à implémenter");
+    // PATCH : surfaceM2, nbPieces et animaux null restent inchangés ; ne pas lire les primitives
+    // par défaut de donnees.
+    public Adresse modifier(
+            Long id,
+            Adresse donnees,
+            Integer surfaceM2,
+            Integer nbPieces,
+            Boolean animaux,
+            String emailAuthentifie) {
+        var client =
+                clients.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Client requis"));
+        exiger(donnees != null, "Modifications requises");
+        Adresse a = reference(adresses.findForModification(idValide(id)));
+        if (!Objects.equals(a.getClient().getId(), client.getId()))
+            throw new AccesInterditException("Adresse d’un autre client");
+        String rue = donnees.getRue() == null ? null : texte(donnees.getRue(), 150);
+        String ville = donnees.getVille() == null ? null : texte(donnees.getVille(), 80);
+        if (donnees.getCodePostal() != null)
+            exiger(donnees.getCodePostal().matches("[0-9]{4}"), "Code postal invalide");
+        if (surfaceM2 != null) exiger(surfaceM2 > 0, "Surface positive requise");
+        if (nbPieces != null) exiger(nbPieces > 0, "Nombre de pièces positif requis");
+        String consignes =
+                donnees.getConsignesAcces() == null
+                        ? null
+                        : protection.chiffrer(donnees.getConsignesAcces());
+        if (rue != null) a.setRue(rue);
+        if (ville != null) a.setVille(ville);
+        if (donnees.getCodePostal() != null) a.setCodePostal(donnees.getCodePostal());
+        if (donnees.getTypeLogement() != null) a.setTypeLogement(donnees.getTypeLogement());
+        if (surfaceM2 != null) a.setSurfaceM2(surfaceM2);
+        if (nbPieces != null) a.setNbPieces(nbPieces);
+        if (animaux != null) a.setAnimaux(animaux);
+        if (consignes != null) a.setConsignesAcces(consignes);
+        return adresses.saveAndFlush(a);
     }
 }

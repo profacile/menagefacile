@@ -1,44 +1,56 @@
 package be.profacile.menagefacile.domain.service.impl;
 
-import be.profacile.menagefacile.domain.model.Service;
+import static be.profacile.menagefacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.menagefacile.domain.exception.*;
+import be.profacile.menagefacile.domain.model.*;
 import be.profacile.menagefacile.domain.model.ZoneIntervention;
-import java.util.List;
-import be.profacile.menagefacile.domain.service.ZoneInterventionService;
-import be.profacile.menagefacile.domain.repository.ZoneInterventionRepository;
 import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
+import be.profacile.menagefacile.domain.repository.ZoneInterventionRepository;
+import be.profacile.menagefacile.domain.service.ZoneInterventionService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+import java.util.List;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class ZoneInterventionServiceImpl implements ZoneInterventionService {
     private final ZoneInterventionRepository zones;
     private final AideDomicileRepository aides;
 
-    public ZoneInterventionServiceImpl(ZoneInterventionRepository zones, AideDomicileRepository aides) {
+    public ZoneInterventionServiceImpl(
+            ZoneInterventionRepository zones, AideDomicileRepository aides) {
         this.zones = zones;
         this.aides = aides;
     }
 
-    // Contrat de référence : ZoneInterventionServiceExerciceTest (-Pexercices-services).
     // UML : UC périmètre de l’aide / association couvrir.
     @Override
     public List<ZoneIntervention> rechercherMesZones(String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre aide connectée et rechercher uniquement ses zones ; ajouter la recherche par aideId au repository si nécessaire.
-        // TODO 3. Retourner les codes postaux, sans modifier la zone d’une autre aide.
-        throw new UnsupportedOperationException("ZoneInterventionService.rechercherMesZones à implémenter");
+        var aide =
+                aides.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Aide requise"));
+        return zones.findByAideId(aide.getId());
     }
 
-    // Contrat de référence : ZoneInterventionServiceExerciceTest (-Pexercices-services).
     // UML : UC définir sa zone / clé étrangère vers aide.
     @Override
     @Transactional
     public ZoneIntervention ajouterMaZone(String codePostal, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre aide connectée ; valider exactement 4 chiffres.
-        // TODO 3. Vérifier absence de doublon pour cette aide et ce code ; ne pas exiger unicité globale entre aides.
-        // TODO 4. Créer la zone reliée à cette aide et sauvegarder ; ne pas supprimer les prestations déjà affectées.
-        throw new UnsupportedOperationException("ZoneInterventionService.ajouterMaZone à implémenter");
+        var aide =
+                aides.findByEmail(identite(emailAuthentifie))
+                        .orElseThrow(() -> new AccesInterditException("Aide requise"));
+        exiger(codePostal != null && codePostal.matches("[0-9]{4}"), "Code postal invalide");
+        reference(aides.findForModification(aide.getId()));
+        etat(!zones.existsByAideIdAndCodePostal(aide.getId(), codePostal), "Zone déjà déclarée");
+        ZoneIntervention zone = new ZoneIntervention();
+        zone.setCodePostal(codePostal);
+        zone.setAide(aide);
+        aide.getZonesIntervention().add(zone);
+        return zones.saveAndFlush(zone);
     }
 }
