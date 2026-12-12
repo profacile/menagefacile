@@ -19,18 +19,22 @@ import be.profacile.menagefacile.domain.repository.ReservationRepository;
 import be.profacile.menagefacile.domain.repository.ZoneInterventionRepository;
 import be.profacile.menagefacile.domain.security.ChiffrementAcces;
 import be.profacile.menagefacile.domain.service.PrestationService;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Service transactionnel des cas d’utilisation UML. */
 @Service
 @Transactional(readOnly = true)
 public class PrestationServiceImpl implements PrestationService {
+    private final Clock horloge;
     private final PrestationRepository prestations;
     private final ReservationRepository reservations;
     private final ClientRepository clients;
@@ -54,7 +58,8 @@ public class PrestationServiceImpl implements PrestationService {
             IndisponibiliteRepository indisponibilites,
             ZoneInterventionRepository zones,
             ChiffrementAcces protection,
-            AlertePlanningRepository alertes) {
+            AlertePlanningRepository alertes,
+            Clock horloge) {
         this.alertes = alertes;
         this.protection = protection;
         this.prestations = prestations;
@@ -65,6 +70,7 @@ public class PrestationServiceImpl implements PrestationService {
         this.disponibilites = disponibilites;
         this.indisponibilites = indisponibilites;
         this.zones = zones;
+        this.horloge = horloge;
     }
 
     // UML : séquence GET prestation, branche aide affectée ET jour J.
@@ -75,7 +81,7 @@ public class PrestationServiceImpl implements PrestationService {
                         .orElseThrow(() -> new AccesInterditException("Aide requise"));
         Prestation p = reference(prestations.findById(idValide(id)));
         verifierAffectation(p, aide);
-        if (!LocalDate.now().equals(p.getDate())
+        if (!LocalDate.now(horloge).equals(p.getDate())
                 || (p.getStatut() != StatutPrestation.PLANIFIEE
                         && p.getStatut() != StatutPrestation.EN_COURS)) {
             throw new AccesInterditException(
@@ -109,7 +115,7 @@ public class PrestationServiceImpl implements PrestationService {
                         || p.getStatut() == StatutPrestation.PLANIFIEE,
                 "Prestation déjà engagée ou terminale");
         LocalDateTime prevu = p.getDate().atTime(p.getHeureDebutPrevue());
-        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDateTime maintenant = LocalDateTime.now(horloge);
         etat(prevu.isAfter(maintenant), "Passage déjà commencé");
         p.setAnnulationTardive(
                 Duration.between(maintenant, prevu).compareTo(Duration.ofHours(48)) < 0);
@@ -195,9 +201,10 @@ public class PrestationServiceImpl implements PrestationService {
         Prestation p = reference(prestations.findForModification(idValide(id)));
         verifierAffectation(p, aide);
         etat(
-                p.getStatut() == StatutPrestation.PLANIFIEE && LocalDate.now().equals(p.getDate()),
+                p.getStatut() == StatutPrestation.PLANIFIEE
+                        && LocalDate.now(horloge).equals(p.getDate()),
                 "Pointage interdit pour cet état ou ce jour");
-        p.setHeureDebutReelle(LocalDateTime.now());
+        p.setHeureDebutReelle(LocalDateTime.now(horloge));
         p.setStatut(StatutPrestation.EN_COURS);
         return prestations.saveAndFlush(p);
     }
@@ -213,10 +220,10 @@ public class PrestationServiceImpl implements PrestationService {
         verifierAffectation(p, aide);
         etat(
                 p.getStatut() == StatutPrestation.EN_COURS
-                        && LocalDate.now().equals(p.getDate())
+                        && LocalDate.now(horloge).equals(p.getDate())
                         && p.getHeureDebutReelle() != null,
                 "Fin de pointage interdite");
-        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDateTime maintenant = LocalDateTime.now(horloge);
         etat(maintenant.isAfter(p.getHeureDebutReelle()), "Fin antérieure au début");
         p.setHeureFinReelle(maintenant);
         p.setStatut(StatutPrestation.REALISEE);
@@ -239,7 +246,7 @@ public class PrestationServiceImpl implements PrestationService {
         etat(aide.getStatutCompte() == StatutCompte.VALIDEE, "Aide non validée");
         var debut = p.getDate().atTime(p.getHeureDebutPrevue());
         var fin = debut.plusHours(p.getDureeHeures());
-        etat(debut.isAfter(LocalDateTime.now()), "Passage dans le passé");
+        etat(debut.isAfter(LocalDateTime.now(horloge)), "Passage dans le passé");
         var serviceId = p.getReservation().getService().getId();
         etat(
                 aide.getServices().stream().anyMatch(s -> Objects.equals(s.getId(), serviceId)),

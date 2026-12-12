@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.time.*;
+import java.time.Clock;
 import java.util.*;
 
 /** Contrat de régression métier, exécuté dans le build standard. */
@@ -23,7 +24,8 @@ class DisponibiliteServiceExerciceTest {
     private final AideDomicileRepository aides = mock(AideDomicileRepository.class);
     private final PrestationRepository prestations = mock(PrestationRepository.class);
     private final DisponibiliteService service =
-            new DisponibiliteServiceImpl(disponibilites, aides, prestations);
+            new DisponibiliteServiceImpl(
+                    disponibilites, aides, prestations, Clock.systemDefaultZone());
 
     @Test
     void plageInverseeRefuseeSansSuppression() {

@@ -6,4 +6,9 @@ package be.profacile.menagefacile.rest.dto.response;
  */
 public record ConsignesResponse(
         String consignes
-) {}
+) {
+    @Override
+    public String toString() {
+        return "Données confidentielles";
+    }
+}

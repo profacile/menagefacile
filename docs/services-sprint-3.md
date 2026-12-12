@@ -10,11 +10,9 @@ Les entités, repositories et services appartiennent à **domain**. Les DTO, map
 
 Le mapper copie uniquement les champs de saisie autorisés. Les identifiants de relations sont passés séparément au service, qui charge les vraies références, contrôle l’acteur et fixe états/dates serveur. Il ne fait jamais un `save` aveugle de l’objet du JSON. Le contrôleur injecte une **interface** de service et le mapper, jamais un repository. Pour les actions simples (statut, note, code postal), il transmet des scalaires validés au service.
 
-## Travail livré et travail à faire
+## API livrée
 
-Tous les contrats actuels de services sont implémentés. Les contrôleurs déjà présents sont conservés. Les dépendances HTTP/validation, la traduction des exceptions en 400/403/404/409 et le resource server JWT sont câblés. Le travail de développement restant du sprint consiste à brancher les **contrôleurs métier manquants**, puis écrire leurs tests HTTP avec succès, validation, absence de jeton, mauvais acteur et transitions interdites. Aucun contrôleur factice ne renvoie un succès artificiel.
-
-Les routes ci-dessous sont le contrat proposé pour les contrôleurs **à écrire** ; elles ne sont pas toutes disponibles dès maintenant.
+Les contrôleurs ci-dessous sont raccordés aux services. Voir le [guide API et profil local](api-rest-local.md) et la [recette HTTP](api-rest-local.http). Les DTO/mappers restent dans rest ; aucun accès DB n'est ajouté aux contrôleurs.
 
 | Route | Service appelé | Acteur / réponse |
 |---|---|---|
@@ -22,7 +20,7 @@ Les routes ci-dessous sont le contrat proposé pour les contrôleurs **à écrir
 | GET /api/mon-compte ; GET /api/mon-profil | UtilisateurService.consulterCompteConnecte / ClientService.consulterMonProfil | Compte connecté / client |
 | GET /api/adresses ; POST /api/adresses ; PATCH /api/adresses/{id} | AdresseService.rechercherMesAdresses / creer / modifier | Client propriétaire, réponse sans consignes |
 | GET /api/reservations ; POST /api/reservations | ReservationService.rechercherMesReservations / creer | Client, références serviceId/adresseId séparées |
-| GET /api/mes-prestations | PrestationService.rechercherPourClient | Client propriétaire |
+| GET /api/mes-prestations | PrestationService.rechercherMesPrestations | Client propriétaire |
 | GET /api/aides ; GET /api/mon-planning | AideDomicileService.rechercher / consulterMonPlanning | Compte connecté / aide concernée |
 | GET /api/mes-zones ; POST /api/mes-zones | ZoneInterventionService.rechercherMesZones / ajouterMaZone | Aide connectée |
 | PUT /api/mes-disponibilites | DisponibiliteService.remplacerMesPlages | Aide connectée, liste validée |
@@ -38,7 +36,7 @@ Les routes ci-dessous sont le contrat proposé pour les contrôleurs **à écrir
 
 Une réservation génère une prestation ponctuelle ou les occurrences des trois mois suivants (borne exclusive) : HEBDOMADAIRE = 1 semaine, BIMENSUELLE = 2 semaines selon UC1. Toutes commencent DEMANDEE et sans aide. La préférence `memeAide` est conservée ; le choix de l’aide demeure une affectation administrative explicite, sans acceptation automatique. Le service vérifie service proposé, zone, plages, absences et chevauchements lors de l’affectation puis de l’acceptation. Le refus remet la demande sans aide et crée une alerte administrative persistante ; l’absence génère aussi des alertes sans effacer le planning. La relève effective reste une décision administrative ; aucun envoi d’email automatique n’est simulé.
 
-Les consignes sont chiffrées avec AES-GCM et une clé externe. Leur déchiffrement ne se fait qu’après le contrôle d’identité, d’affectation, de statut et du jour. Les réponses d’adresse n’incluent jamais les consignes. Pour tester une saisie de consignes, définir `MENAGEFACILE_ACCES_CLE_BASE64` avec une clé Base64 de 32 octets aléatoires et la conserver hors Git. Sans clé, l’écriture/lecture de consignes échoue explicitement ; aucune clé de secours n’est embarquée. Les tests génèrent leur propre clé éphémère. Le minuteur d’alerte après 24 h et les rappels e-mail de l’analyse complète restent des intégrations distinctes.
+Les consignes sont chiffrées avec AES-GCM et une clé externe. Leur déchiffrement ne se fait qu’après le contrôle d’identité, d’affectation, de statut et du jour. Les réponses d’adresse n’incluent jamais les consignes. Pour tester une saisie de consignes, définir `MENAGEFACILE_ACCES_CLE_BASE64` avec une clé Base64 de 32 octets aléatoires et la conserver hors Git. Hors profil local, sans clé externe, l’écriture/lecture de consignes échoue explicitement ; aucune clé fixe de secours n’est embarquée. Les tests génèrent leur propre clé éphémère. Le minuteur d’alerte après 24 h et les rappels e-mail de l’analyse complète restent des intégrations distinctes.
 
 ## Entrées et mappers
 
@@ -85,9 +83,7 @@ Les tests utilisent H2 et des données fictives ; cela ne remplace pas une recet
 
 ## Lancer l’application hors des tests
 
-Configurer `JWT_ISSUER_URI` vers un émetteur JWT réel accessible (signature, issuer et expiration vérifiés). Le subject du jeton correspond à l’email du compte existant en base. Aucun endpoint de login ni fausse clé de production n’est inventé ici. Les tests ont leur propre configuration, sans connexion à un émetteur réel.
-
-La base H2 par défaut est une démonstration **éphémère** (`create-drop`). Aucun compte de production ou médical réel ne doit y être saisi. Pour une utilisation durable, configurer la base et des migrations avant le déploiement. Le serveur HTTP démarre ; les routes métier ne seront disponibles qu’après ajout de leurs contrôleurs.
+Le profil `local` prépare les trois rôles fictifs, une clé JWT et une clé AES-GCM éphémères pour la base H2. Voir [le guide de lancement](api-rest-local.md). Hors de ce profil, fournir l'émetteur externe et la clé durable de chiffrement ; aucun secret de secours n'est embarqué.
 
 ## Signatures métier à appeler
 

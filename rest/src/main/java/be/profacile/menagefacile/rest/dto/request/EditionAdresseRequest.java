@@ -1,6 +1,7 @@
 package be.profacile.menagefacile.rest.dto.request;
 
 import be.profacile.menagefacile.domain.model.TypeLogement;
+
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -15,4 +16,9 @@ public record EditionAdresseRequest(
         @Positive Integer nbPieces,
         Boolean animaux,
         String consignesAcces
-) {}
+) {
+    @Override
+    public String toString() {
+        return "Données confidentielles";
+    }
+}

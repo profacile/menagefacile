@@ -12,8 +12,10 @@ import be.profacile.menagefacile.domain.service.impl.*;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.*;
+import java.time.Clock;
 import java.util.*;
 
 /** Contrat de régression métier, exécuté dans le build standard. */
@@ -25,7 +27,13 @@ class ReservationServiceExerciceTest {
     private final ServiceRepository services = mock(ServiceRepository.class);
     private final PrestationRepository prestations = mock(PrestationRepository.class);
     private final ReservationService service =
-            new ReservationServiceImpl(reservations, clients, adresses, services, prestations);
+            new ReservationServiceImpl(
+                    reservations,
+                    clients,
+                    adresses,
+                    services,
+                    prestations,
+                    Clock.systemDefaultZone());
 
     @Test
     void reservationPonctuelleGenereUnePrestationDemandee() {
@@ -34,12 +42,8 @@ class ReservationServiceExerciceTest {
         var a = adresse();
         a.setClient(c);
         when(adresses.findById(2L)).thenReturn(Optional.of(a));
-        org.mockito.Mockito.lenient()
-                .when(adresses.findForModification(2L))
-                .thenReturn(Optional.of(a));
-        org.mockito.Mockito.lenient()
-                .when(adresses.findForModification(2L))
-                .thenReturn(Optional.of(a));
+        Mockito.lenient().when(adresses.findForModification(2L)).thenReturn(Optional.of(a));
+        Mockito.lenient().when(adresses.findForModification(2L)).thenReturn(Optional.of(a));
         var s = serviceMenage();
         when(services.findById(3L)).thenReturn(Optional.of(s));
         echo(reservations);
@@ -59,12 +63,8 @@ class ReservationServiceExerciceTest {
         var a = adresse();
         a.setClient(c);
         when(adresses.findById(2L)).thenReturn(Optional.of(a));
-        org.mockito.Mockito.lenient()
-                .when(adresses.findForModification(2L))
-                .thenReturn(Optional.of(a));
-        org.mockito.Mockito.lenient()
-                .when(adresses.findForModification(2L))
-                .thenReturn(Optional.of(a));
+        Mockito.lenient().when(adresses.findForModification(2L)).thenReturn(Optional.of(a));
+        Mockito.lenient().when(adresses.findForModification(2L)).thenReturn(Optional.of(a));
         when(services.findById(3L)).thenReturn(Optional.of(serviceMenage()));
         var d = reservation();
         d.setDureeHeures(1);
