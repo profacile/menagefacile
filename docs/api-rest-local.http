@@ -1,0 +1,95 @@
+# Définir motDePasseLocal dans un environnement HTTP privé.
+@baseUrl = http://localhost:8080
+
+### Login client
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"client@example.invalid","motDePasse":"{{motDePasseLocal}}"}
+
+> {% client.global.set("jetonClient", response.body.accessToken); %}
+
+### Login aide
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"aide@example.invalid","motDePasse":"{{motDePasseLocal}}"}
+
+> {% client.global.set("jetonAide", response.body.accessToken); %}
+
+### Identifiant aide
+GET {{baseUrl}}/api/mon-compte
+Authorization: Bearer {{jetonAide}}
+
+> {% client.global.set("aideId", response.body.id); %}
+
+### Login administrateur
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"admin@example.invalid","motDePasse":"{{motDePasseLocal}}"}
+
+> {% client.global.set("jetonAdmin", response.body.accessToken); %}
+
+### Catalogue public
+GET {{baseUrl}}/api/services
+
+> {% client.global.set("serviceId", response.body[0].id); %}
+
+### Adresse client (aucune consigne dans la réponse)
+POST {{baseUrl}}/api/adresses
+Authorization: Bearer {{jetonClient}}
+Content-Type: application/json
+
+{"rue":"Rue fictive 1","codePostal":"1000","ville":"Bruxelles","typeLogement":"APPARTEMENT","surfaceM2":50,"nbPieces":3,"animaux":false,"consignesAcces":"Instruction strictement fictive"}
+
+> {% client.global.set("adresseId", response.body.id); %}
+
+### Réservation : définir datePassage/heurePassage, futures et au moins 2h avant minuit
+POST {{baseUrl}}/api/reservations
+Authorization: Bearer {{jetonClient}}
+Content-Type: application/json
+
+{"serviceId":{{serviceId}},"adresseId":{{adresseId}},"dateDebut":"{{datePassage}}","creneau":"{{heurePassage}}","dureeHeures":2,"frequence":"UNE_FOIS","memeAide":true}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### Passage créé pour cette réservation
+GET {{baseUrl}}/api/mes-prestations
+Authorization: Bearer {{jetonClient}}
+
+> {% const p = response.body.find(p => Number(p.reservationId) === Number(client.global.get("reservationId"))); if (p) client.global.set("prestationId", p.id); %}
+
+### Affectation administrative
+POST {{baseUrl}}/api/prestations/{{prestationId}}/affectation
+Authorization: Bearer {{jetonAdmin}}
+Content-Type: application/json
+
+{"aideId":{{aideId}}}
+
+### Acceptation par l'aide
+POST {{baseUrl}}/api/prestations/{{prestationId}}/acceptation
+Authorization: Bearer {{jetonAide}}
+
+### Consignes le jour J seulement (réponse privée, ne pas partager)
+GET {{baseUrl}}/api/prestations/{{prestationId}}/consignes
+Authorization: Bearer {{jetonAide}}
+
+### Début le jour J
+POST {{baseUrl}}/api/prestations/{{prestationId}}/debut
+Authorization: Bearer {{jetonAide}}
+
+### Fin après début, le même jour
+POST {{baseUrl}}/api/prestations/{{prestationId}}/fin
+Authorization: Bearer {{jetonAide}}
+
+### Évaluation par le client
+POST {{baseUrl}}/api/prestations/{{prestationId}}/evaluation
+Authorization: Bearer {{jetonClient}}
+Content-Type: application/json
+
+{"note":5,"commentaire":"Evaluation fictive"}
+
+### Alertes administratives
+GET {{baseUrl}}/api/alertes-planning
+Authorization: Bearer {{jetonAdmin}}

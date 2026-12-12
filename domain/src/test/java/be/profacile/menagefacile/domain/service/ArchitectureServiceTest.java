@@ -8,24 +8,26 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 class ArchitectureServiceTest {
-    private static final java.util.Map<Class<?>, Class<?>> SERVICES =
-            java.util.Map.ofEntries(
-                    java.util.Map.entry(
-                            AdministrateurService.class, AdministrateurServiceImpl.class),
-                    java.util.Map.entry(AdresseService.class, AdresseServiceImpl.class),
-                    java.util.Map.entry(AideDomicileService.class, AideDomicileServiceImpl.class),
-                    java.util.Map.entry(ClientService.class, ClientServiceImpl.class),
-                    java.util.Map.entry(DisponibiliteService.class, DisponibiliteServiceImpl.class),
-                    java.util.Map.entry(
-                            IndisponibiliteService.class, IndisponibiliteServiceImpl.class),
-                    java.util.Map.entry(PrestationService.class, PrestationServiceImpl.class),
-                    java.util.Map.entry(ReservationService.class, ReservationServiceImpl.class),
-                    java.util.Map.entry(ServiceService.class, ServiceServiceImpl.class),
-                    java.util.Map.entry(UtilisateurService.class, UtilisateurServiceImpl.class),
-                    java.util.Map.entry(
-                            ZoneInterventionService.class, ZoneInterventionServiceImpl.class));
+    private static final Map<Class<?>, Class<?>> SERVICES =
+            Map.ofEntries(
+                    Map.entry(AuthentificationService.class, AuthentificationServiceImpl.class),
+                    Map.entry(
+                            InitialisationLocaleService.class,
+                            InitialisationLocaleServiceImpl.class),
+                    Map.entry(AdministrateurService.class, AdministrateurServiceImpl.class),
+                    Map.entry(AdresseService.class, AdresseServiceImpl.class),
+                    Map.entry(AideDomicileService.class, AideDomicileServiceImpl.class),
+                    Map.entry(ClientService.class, ClientServiceImpl.class),
+                    Map.entry(DisponibiliteService.class, DisponibiliteServiceImpl.class),
+                    Map.entry(IndisponibiliteService.class, IndisponibiliteServiceImpl.class),
+                    Map.entry(PrestationService.class, PrestationServiceImpl.class),
+                    Map.entry(ReservationService.class, ReservationServiceImpl.class),
+                    Map.entry(ServiceService.class, ServiceServiceImpl.class),
+                    Map.entry(UtilisateurService.class, UtilisateurServiceImpl.class),
+                    Map.entry(ZoneInterventionService.class, ZoneInterventionServiceImpl.class));
 
     @Test
     void interfacesEtImplementationsDistinctes() {

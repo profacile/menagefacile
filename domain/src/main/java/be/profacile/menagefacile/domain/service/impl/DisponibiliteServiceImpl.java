@@ -10,16 +10,20 @@ import be.profacile.menagefacile.domain.repository.AideDomicileRepository;
 import be.profacile.menagefacile.domain.repository.DisponibiliteRepository;
 import be.profacile.menagefacile.domain.repository.PrestationRepository;
 import be.profacile.menagefacile.domain.service.DisponibiliteService;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Service transactionnel des cas d’utilisation UML. */
 @Service
 @Transactional(readOnly = true)
 public class DisponibiliteServiceImpl implements DisponibiliteService {
+    private final Clock horloge;
     private final DisponibiliteRepository disponibilites;
     private final AideDomicileRepository aides;
     private final PrestationRepository prestations;
@@ -27,10 +31,12 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
     public DisponibiliteServiceImpl(
             DisponibiliteRepository disponibilites,
             AideDomicileRepository aides,
-            PrestationRepository prestations) {
+            PrestationRepository prestations,
+            Clock horloge) {
         this.disponibilites = disponibilites;
         this.aides = aides;
         this.prestations = prestations;
+        this.horloge = horloge;
     }
 
     // UML : UC gérer ses disponibilités / composition du planning.
@@ -47,7 +53,7 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
                 prestations.findByAideIdAndStatutInAndDateGreaterThanEqual(
                         aide.getId(),
                         List.of(StatutPrestation.PLANIFIEE, StatutPrestation.EN_COURS),
-                        LocalDate.now());
+                        LocalDate.now(horloge));
         for (Prestation p : engagees)
             etat(ReglesPlanning.couvre(plages, p), "La modification affecte un passage engagé");
         List<Disponibilite> nouvelles = new ArrayList<>();

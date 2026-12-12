@@ -13,17 +13,21 @@ import be.profacile.menagefacile.domain.repository.PrestationRepository;
 import be.profacile.menagefacile.domain.repository.ReservationRepository;
 import be.profacile.menagefacile.domain.repository.ServiceRepository;
 import be.profacile.menagefacile.domain.service.ReservationService;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Service transactionnel des cas d’utilisation UML. */
 @Service
 @Transactional(readOnly = true)
 public class ReservationServiceImpl implements ReservationService {
+    private final Clock horloge;
     private final ReservationRepository reservations;
     private final ClientRepository clients;
     private final AdresseRepository adresses;
@@ -35,12 +39,14 @@ public class ReservationServiceImpl implements ReservationService {
             ClientRepository clients,
             AdresseRepository adresses,
             ServiceRepository services,
-            PrestationRepository prestations) {
+            PrestationRepository prestations,
+            Clock horloge) {
         this.reservations = reservations;
         this.clients = clients;
         this.adresses = adresses;
         this.services = services;
         this.prestations = prestations;
+        this.horloge = horloge;
     }
 
     // UML : UC1 réserver / activité client → contrôles → génération.
@@ -60,7 +66,9 @@ public class ReservationServiceImpl implements ReservationService {
                 donnees.getDateDebut() != null && donnees.getCreneau() != null,
                 "Date et créneau requis");
         exiger(
-                donnees.getDateDebut().atTime(donnees.getCreneau()).isAfter(LocalDateTime.now()),
+                donnees.getDateDebut()
+                        .atTime(donnees.getCreneau())
+                        .isAfter(LocalDateTime.now(horloge)),
                 "Réservation passée");
         exiger(
                 donnees.getDureeHeures() >= Math.max(2, service.getDureeMinHeures()),

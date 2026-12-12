@@ -1,19 +1,28 @@
 package be.profacile.menagefacile.rest.error;
 
 import be.profacile.menagefacile.domain.exception.AccesInterditException;
+import be.profacile.menagefacile.domain.exception.AuthentificationException;
 import be.profacile.menagefacile.domain.exception.ConflitMetierException;
 import be.profacile.menagefacile.domain.exception.RessourceIntrouvableException;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(AuthentificationException.class)
+    public ProblemDetail authentification(AuthentificationException e) {
+        return problem(401, "Identifiants invalides");
+    }
+
     @ExceptionHandler(RessourceIntrouvableException.class)
     public ProblemDetail absent(RessourceIntrouvableException e) {
         return problem(404, e.getMessage());
@@ -36,6 +45,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({
         MethodArgumentNotValidException.class,
+        HandlerMethodValidationException.class,
+        MissingServletRequestParameterException.class,
         HttpMessageNotReadableException.class,
         MethodArgumentTypeMismatchException.class,
         IllegalArgumentException.class

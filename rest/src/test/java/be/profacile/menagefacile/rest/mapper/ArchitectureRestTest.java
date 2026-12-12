@@ -2,6 +2,35 @@ package be.profacile.menagefacile.rest.mapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import be.profacile.menagefacile.rest.controller.AdresseController;
+import be.profacile.menagefacile.rest.controller.AideDomicileController;
+import be.profacile.menagefacile.rest.controller.AlertePlanningController;
+import be.profacile.menagefacile.rest.controller.AuthentificationController;
+import be.profacile.menagefacile.rest.controller.ClientController;
+import be.profacile.menagefacile.rest.controller.CompteController;
+import be.profacile.menagefacile.rest.controller.ConsignesController;
+import be.profacile.menagefacile.rest.controller.DisponibiliteController;
+import be.profacile.menagefacile.rest.controller.IndisponibiliteController;
+import be.profacile.menagefacile.rest.controller.PlanningController;
+import be.profacile.menagefacile.rest.controller.PrestationController;
+import be.profacile.menagefacile.rest.controller.ReservationController;
+import be.profacile.menagefacile.rest.controller.ServiceController;
+import be.profacile.menagefacile.rest.controller.ValidationAideController;
+import be.profacile.menagefacile.rest.controller.ZoneInterventionController;
+import be.profacile.menagefacile.rest.dto.response.AdresseResponse;
+import be.profacile.menagefacile.rest.dto.response.AideDomicileResponse;
+import be.profacile.menagefacile.rest.dto.response.AlertePlanningResponse;
+import be.profacile.menagefacile.rest.dto.response.ClientResponse;
+import be.profacile.menagefacile.rest.dto.response.DisponibiliteResponse;
+import be.profacile.menagefacile.rest.dto.response.IndisponibiliteResponse;
+import be.profacile.menagefacile.rest.dto.response.PrestationResponse;
+import be.profacile.menagefacile.rest.dto.response.ReservationResponse;
+import be.profacile.menagefacile.rest.dto.response.ServiceResponse;
+import be.profacile.menagefacile.rest.dto.response.UtilisateurResponse;
+import be.profacile.menagefacile.rest.dto.response.ZoneInterventionResponse;
+
+import jakarta.persistence.Entity;
+
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -11,17 +40,34 @@ class ArchitectureRestTest {
     void transportSansAccesDirectALaBase() throws Exception {
         for (Class<?> classe :
                 new Class<?>[] {
+                    ServiceController.class,
+                    CompteController.class,
+                    ClientController.class,
+                    AdresseController.class,
+                    ReservationController.class,
+                    AideDomicileController.class,
+                    PlanningController.class,
+                    ZoneInterventionController.class,
+                    DisponibiliteController.class,
+                    IndisponibiliteController.class,
+                    ValidationAideController.class,
+                    AlertePlanningController.class,
+                    PrestationController.class,
+                    ConsignesController.class,
+                    AuthentificationController.class,
+                    ConsignesMapper.class,
+                    AuthentificationMapper.class,
                     AlertePlanningMapper.class,
-                    be.profacile.menagefacile.rest.mapper.AdresseMapper.class,
-                    be.profacile.menagefacile.rest.mapper.AideDomicileMapper.class,
-                    be.profacile.menagefacile.rest.mapper.ClientMapper.class,
-                    be.profacile.menagefacile.rest.mapper.DisponibiliteMapper.class,
-                    be.profacile.menagefacile.rest.mapper.IndisponibiliteMapper.class,
-                    be.profacile.menagefacile.rest.mapper.PrestationMapper.class,
-                    be.profacile.menagefacile.rest.mapper.ReservationMapper.class,
-                    be.profacile.menagefacile.rest.mapper.ServiceMapper.class,
-                    be.profacile.menagefacile.rest.mapper.UtilisateurMapper.class,
-                    be.profacile.menagefacile.rest.mapper.ZoneInterventionMapper.class
+                    AdresseMapper.class,
+                    AideDomicileMapper.class,
+                    ClientMapper.class,
+                    DisponibiliteMapper.class,
+                    IndisponibiliteMapper.class,
+                    PrestationMapper.class,
+                    ReservationMapper.class,
+                    ServiceMapper.class,
+                    UtilisateurMapper.class,
+                    ZoneInterventionMapper.class
                 }) {
             try (var source =
                     classe.getResourceAsStream(
@@ -41,17 +87,17 @@ class ArchitectureRestTest {
     void reponsesSansEntitesNiSecrets() {
         for (Class<?> dto :
                 new Class<?>[] {
-                    be.profacile.menagefacile.rest.dto.response.AlertePlanningResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.AdresseResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.AideDomicileResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.ClientResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.DisponibiliteResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.IndisponibiliteResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.PrestationResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.ReservationResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.ServiceResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.UtilisateurResponse.class,
-                    be.profacile.menagefacile.rest.dto.response.ZoneInterventionResponse.class
+                    AlertePlanningResponse.class,
+                    AdresseResponse.class,
+                    AideDomicileResponse.class,
+                    ClientResponse.class,
+                    DisponibiliteResponse.class,
+                    IndisponibiliteResponse.class,
+                    PrestationResponse.class,
+                    ReservationResponse.class,
+                    ServiceResponse.class,
+                    UtilisateurResponse.class,
+                    ZoneInterventionResponse.class
                 }) {
             assertTrue(dto.isRecord());
             for (var composant : dto.getRecordComponents()) {
@@ -59,8 +105,7 @@ class ArchitectureRestTest {
                 for (String interdit :
                         new String[] {"motdepasse", "password", "cheminchiffre", "consignesacces"})
                     assertFalse(nom.contains(interdit), dto.getSimpleName() + "." + nom);
-                assertFalse(
-                        composant.getType().isAnnotationPresent(jakarta.persistence.Entity.class));
+                assertFalse(composant.getType().isAnnotationPresent(Entity.class));
                 assertFalse(
                         composant
                                 .getGenericType()
