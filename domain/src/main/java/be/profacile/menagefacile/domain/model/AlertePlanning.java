@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
 /** Signalement administratif durable, sans consignes ni motif personnel dans le message. */
@@ -22,13 +23,13 @@ public class AlertePlanning {
     @JoinColumn(name = "prestation_id", nullable = false)
     private Prestation prestation;
 
-    @Column(nullable = false)
+    @Column(name = "aide_id", nullable = false)
     private Long aideId;
 
     @Column(nullable = false, length = 40)
     private String type;
 
-    @Column(nullable = false)
+    @Column(name = "date_creation", nullable = false)
     private LocalDateTime dateCreation;
 
     @Column(nullable = false)

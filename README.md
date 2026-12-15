@@ -37,3 +37,7 @@ Les contrôleurs et leur recette HTTP sont livrés. Compléter les parcours futu
 Pour tester ici, utiliser le profil `local` selon le guide. Hors de ce profil, configurer `JWT_ISSUER_URI`, la clé externe de chiffrement et la base. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. La recette de déploiement et les intégrations externes restent distinctes des tests H2.
 
 Branche de correction : `feature-profacile-PFD-90-api`, PR vers `develop` à relire avant fusion.
+
+## Préproduction et exploitation
+
+Voir [la configuration de production](docs/production.md) : PostgreSQL/Flyway, identité, secrets, santé, CORS, image et recette. Le mode local reste réservé aux données fictives.
