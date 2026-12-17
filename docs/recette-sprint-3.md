@@ -1,7 +1,7 @@
 # Recette du sprint 3 — MénageFacile
 
 Ticket PFD-101. Recette faite le 17 décembre 2026.
-Branche `feature/PFD-101-yvan-recette`, partie de `develop` à jour.
+Branche `feature/PFD-101-yvan-api`, partie de `develop` à jour.
 Java 25, Spring Boot 4.1.2, profil `local`, base H2, serveur sur `127.0.0.1:8080`.
 
 ## Tests automatisés
@@ -63,6 +63,30 @@ J'ai aussi testé deux cas où l'API doit refuser :
 
 Dans les deux cas rien n'a été créé ni modifié en base.
 
+## Règles métier que j'ai testées
+
+J'ai ensuite vérifié les règles de gestion elles-mêmes, pas seulement
+les droits d'accès. Les quatre cas ci-dessous ont été exécutés le 17 décembre
+au soir, sur la même application.
+
+| Règle | Ce que j'ai envoyé | Réponse |
+|---|---|---|
+| Durée minimale du service | une réservation de 1 h alors que le service exige 2 h | **400** |
+| Note comprise entre 1 et 5 | une évaluation avec la note 6 | **400** |
+| Évaluation après réalisation seulement | une note 5 sur une prestation encore DEMANDEE | **409** |
+| Annulation tardive | annulation d'une prestation prévue le lendemain | acceptée, `annulationTardive` passe à `true` |
+
+Ces tests montrent que l'API distingue bien deux familles de refus :
+**400** quand la donnée envoyée est invalide, **409** quand la donnée est
+correcte mais que l'action est impossible dans l'état courant de la prestation.
+
+J'ai aussi observé qu'une réservation ponctuelle valide génère exactement
+une prestation, au statut DEMANDEE.
+
+Ces règles correspondent aux critères d'acceptation du ticket PFD-91.
+Elles étaient déjà implémentées dans `develop` ; je les ai vérifiées,
+pas écrites.
+
 ## Ce que ça démontre
 
 - Les contrôleurs et les mappers ne touchent jamais aux repositories ni à
@@ -73,6 +97,8 @@ Dans les deux cas rien n'a été créé ni modifié en base.
   le même test.
 - Les consignes d'accès sont chiffrées, absentes de la réponse de création
   d'adresse, et lisibles uniquement par l'aide affectée le jour prévu.
+- Les règles de gestion sont appliquées côté serveur, et les refus laissent
+  les données cohérentes.
 - Toutes les données du parcours sont fictives.
 
 ## Comment refaire la recette
