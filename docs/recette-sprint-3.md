@@ -87,6 +87,33 @@ Ces règles correspondent aux critères d'acceptation du ticket PFD-91.
 Elles étaient déjà implémentées dans `develop` ; je les ai vérifiées,
 pas écrites.
 
+## Règles du profil client et des logements
+
+Les critères du ticket PFD-90 portent sur les adresses. Je les ai testés
+dans la foulée, toujours sur la même application.
+
+| Règle | Ce que j'ai envoyé | Réponse |
+|---|---|---|
+| Surface et pièces positives | une adresse avec `surfaceM2` à -10 | **400** |
+| Type de logement valide | `typeLogement` à CHATEAU, hors de l'énumération | **400** |
+| PATCH conserve les champs absents | une modification de la ville seule | ville changée, surface et pièces inchangées |
+
+J'ai ensuite appelé `GET /api/adresses`. Deux observations :
+
+- La liste ne contient **qu'une seule adresse**, celle créée pendant le parcours.
+  Les deux tentatives refusées n'ont rien laissé en base : les refus ne créent
+  pas d'enregistrement partiel.
+- Aucun champ `consignesAcces` n'apparaît dans la liste, alors que j'en avais
+  bien envoyé une à la création. Elle est stockée chiffrée et n'est jamais
+  renvoyée dans une liste générale.
+
+Un détail qui m'a servi de contre-épreuve : la première tentative de ce test
+a répondu **401** parce que mon jeton avait expiré. Après reconnexion, la même
+requête a répondu **400**. Le serveur vérifie donc l'authentification avant de
+regarder le contenu de la requête.
+
+Ces règles correspondent aux critères d'acceptation du ticket PFD-90.
+
 ## Ce que ça démontre
 
 - Les contrôleurs et les mappers ne touchent jamais aux repositories ni à
